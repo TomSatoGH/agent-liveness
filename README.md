@@ -11,6 +11,7 @@
 This repository holds a problem statement that separates those questions, explains why existing mechanisms each answer only part of them, and sets out requirements for a verifiable answer.
 
 **Draft:** [draft-sato-agent-liveness-problem](draft-sato-agent-liveness-problem.md) (pre-00, 13 December 2026)
+
 **Status:** Discussion draft. Not submitted, and not adopted by any working group. It specifies no protocol.
 
 ## The problem
