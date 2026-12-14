@@ -1,9 +1,9 @@
 # Agent Liveness: Problem Statement and Requirements
 
-**Draft:** draft-sato-agent-liveness-problem, pre-00
+**Draft:** draft-sato-agent-liveness-problem-00
 **Author:** T. Sato, MyAuberge K.K.
-**Date:** 13 December 2026
-**Status:** Pre-00 discussion draft. Not submitted. Not adopted by any working group.
+**Date:** 14 December 2026
+**Status:** Individual Internet-Draft. Not adopted by any working group.
 **Intended status:** Informational. It specifies no protocol.
 
 ## Abstract
@@ -48,6 +48,8 @@ None of them establishes, in a way a third party can verify, that:
 This document describes the problem and the requirements. Solutions are out of scope.
 
 ## 2. Terminology
+
+The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED", "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this document are to be interpreted as described in BCP 14 [RFC2119] [RFC8174] when, and only when, they appear in all capitals, as shown here. In this document they state requirements on solutions (Section 6), not on implementations of this document.
 
 The RATS terms Attester, Verifier, Relying Party and Evidence are used as defined in [RFC9334]. In addition:
 
@@ -100,6 +102,8 @@ This question asks only whether a valid, unrevoked authorization exists for the 
 ### 3.5. Stopping: can it be stopped, and can the stop be shown?
 
 A stop or revocation instruction is not evidence that the subject, and every sub-agent it created, has ceased to run. In cross-domain settings, the party that issued a revocation usually cannot verify the outcome inside another organization's runtime. Without verifiable evidence of absence, "the agent was stopped" is an unverifiable claim.
+
+Signalling a stop across organizational boundaries, and recording that the signal was delivered and applied by relying parties, is addressed by [ASF]. That evidence shows that the parties relying on an agent stopped accepting it. It cannot show that the agent stopped running. This document is concerned with the latter.
 
 ### 3.6. Related but out of scope: mandate conformance and behavioral alignment
 
@@ -180,7 +184,7 @@ An agent of organization A, acting in organization B's systems, is suspected of 
 
 ### 5.4. Human oversight obligations
 
-Regulation of high-risk AI systems expects people overseeing a system to be able to stop it. For example, Article 14(4)(e) of the EU AI Act requires that they be able to interrupt the system through a 'stop' button or a similar procedure that allows it to come to a halt in a safe state. Showing that this capability exists, and that an interruption took effect, requires evidence that the system actually stopped.
+Regulation of high-risk AI systems expects people overseeing a system to be able to stop it. For example, Article 14(4)(e) of the EU AI Act [EU-AI-ACT] requires that they be able to interrupt the system through a 'stop' button or a similar procedure that allows it to come to a halt in a safe state. Showing that this capability exists, and that an interruption took effect, requires evidence that the system actually stopped.
 
 ### 5.5. Usage accounting
 
@@ -223,11 +227,13 @@ A receiver subscribed to security events for many short-lived agent instances ne
 | R15 | **Composability.** The mechanism SHOULD reuse existing attestation [RFC9334] [RFC9711], freshness [RATS-EPOCH], token status [STATUS-LIST] and event [SSF] mechanisms rather than define parallel ones. |
 | R16 | **Change signalling.** Liveness transitions (for example stalled, terminated, unreachable) SHOULD be expressible as events that other domains can receive, without periodic events being used as heartbeats. |
 
+Observed silence (R11) concerns the absence of a subject's or host's liveness evidence. It is distinct from the silence of an event stream between domains, which [ASF] treats as a risk to the delivery of stop signals. Neither implies the other: a healthy event stream says nothing about whether an agent is running, and a running agent says nothing about whether stop signals can reach the parties that rely on it.
+
 ## 7. Non-Goals
 
 This work does not aim to:
 
-- define agent or workload identity or naming;
+- define agent or workload identity or naming. Layered frameworks such as [S2A] place liveness evidence within a wider chain of evidence, from hardware to agent action;
 - define mandate, delegation or authorization semantics;
 - define a new authorization protocol or token format where existing ones suffice;
 - evaluate mandate conformance or behavioral alignment. These are inputs from enforcement, audit and behavioral-trust functions, used only through changes to authorization validity;
@@ -258,7 +264,14 @@ A live set reveals the size and shape of an organization's agent estate and, pot
 
 None.
 
-## 11. Informative References
+## 11. References
+
+### 11.1. Normative References
+
+- [RFC2119] Bradner, S., "Key words for use in RFCs to Indicate Requirement Levels", BCP 14, RFC 2119, March 1997, <https://www.rfc-editor.org/rfc/rfc2119>.
+- [RFC8174] Leiba, B., "Ambiguity of Uppercase vs Lowercase in RFC 2119 Key Words", BCP 14, RFC 8174, May 2017, <https://www.rfc-editor.org/rfc/rfc8174>.
+
+### 11.2. Informative References
 
 - [RFC9334] Birkholz, H., et al., "Remote ATtestation procedureS (RATS) Architecture", RFC 9334, January 2023.
 - [RFC9711] Lundblade, L., et al., "The Entity Attestation Token (EAT)", RFC 9711.
@@ -268,18 +281,20 @@ None.
 - [WIMSE-PRACTICES] "Workload Identity Practices", draft-ietf-wimse-workload-identity-practices, work in progress.
 - [WINMAGIC-CBC] Nguyen-Huu, T., et al., "Condition-Bounded Credentials for Workload and Agent Identity: Non-Exfiltratable Keys and Validity by Presence", draft-winmagic-wimse-condition-bounded-credentials, work in progress.
 - [STATUS-LIST] Looker, T., et al., "Token Status List (TSL)", draft-ietf-oauth-status-list, work in progress.
-- [WATTS-CLOSURE] Watts, "Revocation Closure for Agentic Authorization Systems", draft-watts-oauth-agent-revocation-closure, work in progress.
+- [WATTS-CLOSURE] Watts, D. O., "Revocation Closure and Authority Epochs for Agent Delegation", draft-watts-oauth-agent-revocation-closure, work in progress, <https://datatracker.ietf.org/doc/draft-watts-oauth-agent-revocation-closure/>.
 - [TRAIL] Nassar, K., Nandakumar, S., and C. Jennings, "TRAIL: Tamper-evident Records for Agent Interactions and Liveness", draft-nassar-agentproto-trail, work in progress.
 - [NBTP] Pelto, E., draft-nirvanai-nbtp-behavioral-trust, work in progress.
 - [SAMP] Efstathiou, S. E., "Simple Agent Management Protocol (SAMP)", draft-efstathiou-samp-agent-management, work in progress.
 - [SSF] Tulshibagwale, A., et al., "OpenID Shared Signals Framework Specification 1.0", 2025.
-- [WISE] Lombardo, J., et al., "OpenID WISE Profile Specification 1.0 - draft 04", OpenID Foundation Shared Signals Working Group, December 2026.
+- [WISE] Lombardo, J., et al., "OpenID WISE Profile Specification 1.0", draft 04, OpenID Foundation Shared Signals Working Group, work in progress, <https://openid.github.io/ssf-wise-profile/events-rework/>.
+- [WISE-ISSUES] Sato, T., "Workload instance subjects, workload-terminated, evidence references, and liveness guidance", OpenID WISE Profile issues #60 to #63, December 2026, <https://github.com/openid/ssf-wise-profile/issues>.
+- [ASF] Sato, T., "Cross-Domain Agent Suspension and Revocation Framework", draft-sato-ssf-agent-suspension-framework, work in progress, <https://github.com/TomSatoGH/agent-suspension-framework>.
 - [S2A] Sato, T., "Silicon-to-Action Trust Chain: A Framework for Verifiable AI Agent Actions", draft-sato-s2a-trust-chain, work in progress.
 - [EU-AI-ACT] Regulation (EU) 2024/1689 (Artificial Intelligence Act), Article 14.
 
 ## Appendix A. Open Questions
 
-1. **Venue.** Liveness evidence is a freshness problem close to RATS; instance identity is close to WIMSE; transition events belong with Shared Signals. Is one venue right, or a split between a protocol and an event profile?
+1. **Division of work.** This document is intended for the IETF. Liveness evidence is a freshness problem close to RATS, and instance identity is close to WIMSE. Liveness transitions (R16) are expected to be carried as Shared Signals events; corresponding proposals have been made to the WISE profile [WISE-ISSUES]. Which IETF venue should host a liveness mechanism remains open.
 2. **Evidence or results.** Should relying parties consume host-signed evidence directly, verifier-issued attestation results, or either?
 3. **Live-set commitment.** Which commitment structures support both inclusion and absence proofs at the required scale, and how often must commitments be anchored in a transparency service?
 4. **Authorization-bound liveness.** Should it be a new token, or a profile of existing tokens and status mechanisms?
@@ -287,5 +302,7 @@ None.
 6. **Relationship to edge-enforcement approaches** such as [TRAIL]: complementary inputs, or alternatives for some use cases?
 
 ## Appendix B. Document History
+
+**-00, 14 December 2026:** first Internet-Draft. Adds the relationship to cross-domain stop signalling [ASF] (Sections 3.5 and 6), distinguishes observed silence from event-stream silence, adds requirements language (Section 2), records the intended division of work (Appendix A), and updates references.
 
 **pre-00, 13 December 2026:** initial discussion draft.

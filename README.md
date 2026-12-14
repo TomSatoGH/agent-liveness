@@ -10,7 +10,7 @@
 
 This repository holds a problem statement that separates those questions, explains why existing mechanisms each answer only part of them, and sets out requirements for a verifiable answer.
 
-**Draft:** [draft-sato-agent-liveness-problem](draft-sato-agent-liveness-problem.md) (pre-00, 13 December 2026)
+**Draft:** draft-sato-agent-liveness-problem-00 (14 December 2026): [HTML](draft-sato-agent-liveness-problem-00.html) · [text](draft-sato-agent-liveness-problem-00.txt) · [XML](draft-sato-agent-liveness-problem-00.xml) · [Markdown source](draft-sato-agent-liveness-problem.md)
 
 **Status:** Discussion draft. Not submitted, and not adopted by any working group. It specifies no protocol.
 
@@ -47,7 +47,8 @@ Please open an issue for each point, one point per issue. See [CONTRIBUTING.md](
 - [RATS Architecture (RFC 9334)](https://www.rfc-editor.org/rfc/rfc9334)
 - [WIMSE Architecture](https://datatracker.ietf.org/doc/draft-ietf-wimse-arch/)
 - [OpenID Shared Signals Framework](https://openid.net/specs/openid-sharedsignals-framework-1_0.html) and the [WISE profile](https://openid.github.io/ssf-wise-profile/events-rework/)
-- [Revocation Closure for Agentic Authorization Systems](https://datatracker.ietf.org/doc/draft-watts-oauth-agent-revocation-closure/)
+- [Revocation Closure and Authority Epochs for Agent Delegation](https://datatracker.ietf.org/doc/draft-watts-oauth-agent-revocation-closure/)
+- [Cross-Domain Agent Suspension and Revocation Framework](https://github.com/TomSatoGH/agent-suspension-framework): the companion draft on signalling a stop across organisations
 - [Silicon-to-Action Trust Chain](https://datatracker.ietf.org/doc/draft-sato-s2a-trust-chain/)
 
 ## Contact
