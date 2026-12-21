@@ -7,22 +7,20 @@
 <title>Agent Liveness: Problem Statement and Requirements</title>
 <meta content="Tom Sato" name="author">
 <meta content='
-       Organizations increasingly run AI agents that are long-lived, short-lived, or started on demand by other agents, across runtimes, clouds and administrative domains. Operators, relying parties and auditors keep asking a simple-sounding question: "Is my agent live?" 
-       This document shows that the question bundles five distinct questions: 
-       existence: which agents are running; 
-         liveness: is this one executing now; 
-         operational health: is it making progress; 
-         authorization validity: is it still backed by a valid authorization; 
-         verifiable stopping: did it stop, and can that be shown. 
+       Organizations run AI agents that start other agents, last from seconds to months, and act across administrative domains. Operators, relying parties and auditors keep asking a simple-sounding question: "Is the agent live?" 
+       This document separates three questions that attestation evidence could answer, but today does not: 
+       existence: which agents is this host running; 
+         liveness: is this agent instance running now; 
+         stopping: did an agent that was told to stop, and everything it started, actually stop. 
        
-       It separates these from mandate conformance, a related question that is out of scope. It explains why existing mechanisms each answer only part of the question, describes use cases, and sets out requirements for a verifiable agent liveness mechanism. 
+       It explains what existing mechanisms contribute and where they leave gaps, describes use cases, and sets out requirements for evidence that a third party can verify. How an agent is authorized, how a stop is ordered, and whether an agent behaves as it should are related questions that belong elsewhere. 
     ' name="description">
 <meta content="xml2rfc 3.35.0" name="generator">
 <meta content="AI agents" name="keyword">
 <meta content="liveness" name="keyword">
 <meta content="attestation" name="keyword">
 <meta content="workload identity" name="keyword">
-<meta content="revocation" name="keyword">
+<meta content="RATS" name="keyword">
 <meta content="draft-sato-agent-liveness-problem-00" name="ietf.draft">
 <!-- Generator version information:
   xml2rfc 3.35.0
@@ -1240,7 +1238,7 @@ li > p:last-of-type:only-child {
 </tr></thead>
 <tfoot><tr>
 <td class="left">Sato</td>
-<td class="center">Expires 17 June 2027</td>
+<td class="center">Expires 24 June 2027</td>
 <td class="right">[Page]</td>
 </tr></tfoot>
 </table>
@@ -1253,12 +1251,12 @@ li > p:last-of-type:only-child {
 <dd class="internet-draft">draft-sato-agent-liveness-problem-00</dd>
 <dt class="label-published">Published:</dt>
 <dd class="published">
-<time datetime="2026-12-14" class="published">14 December 2026</time>
+<time datetime="2026-12-21" class="published">21 December 2026</time>
     </dd>
 <dt class="label-intended-status">Intended Status:</dt>
 <dd class="intended-status">Informational</dd>
 <dt class="label-expires">Expires:</dt>
-<dd class="expires"><time datetime="2027-06-17">17 June 2027</time></dd>
+<dd class="expires"><time datetime="2027-06-24">24 June 2027</time></dd>
 <dt class="label-authors">Author:</dt>
 <dd class="authors">
 <div class="author">
@@ -1271,21 +1269,17 @@ li > p:last-of-type:only-child {
 <h1 id="title">Agent Liveness: Problem Statement and Requirements</h1>
 <section id="section-abstract">
       <h2 id="abstract"><a href="#abstract" class="selfRef">Abstract</a></h2>
-<p id="section-abstract-1">Organizations increasingly run AI agents that are long-lived, short-lived, or started on demand by other agents, across runtimes, clouds and administrative domains. Operators, relying parties and auditors keep asking a simple-sounding question: "Is my agent live?"<a href="#section-abstract-1" class="pilcrow">¶</a></p>
-<p id="section-abstract-2">This document shows that the question bundles five distinct questions:<a href="#section-abstract-2" class="pilcrow">¶</a></p>
+<p id="section-abstract-1">Organizations run AI agents that start other agents, last from seconds to months, and act across administrative domains. Operators, relying parties and auditors keep asking a simple-sounding question: "Is the agent live?"<a href="#section-abstract-1" class="pilcrow">¶</a></p>
+<p id="section-abstract-2">This document separates three questions that attestation evidence could answer, but today does not:<a href="#section-abstract-2" class="pilcrow">¶</a></p>
 <ol start="1" type="1" class="normal type-1" id="section-abstract-3">
-<li id="section-abstract-3.1">existence: which agents are running;<a href="#section-abstract-3.1" class="pilcrow">¶</a>
+<li id="section-abstract-3.1">existence: which agents is this host running;<a href="#section-abstract-3.1" class="pilcrow">¶</a>
 </li>
-        <li id="section-abstract-3.2">liveness: is this one executing now;<a href="#section-abstract-3.2" class="pilcrow">¶</a>
+        <li id="section-abstract-3.2">liveness: is this agent instance running now;<a href="#section-abstract-3.2" class="pilcrow">¶</a>
 </li>
-        <li id="section-abstract-3.3">operational health: is it making progress;<a href="#section-abstract-3.3" class="pilcrow">¶</a>
-</li>
-        <li id="section-abstract-3.4">authorization validity: is it still backed by a valid authorization;<a href="#section-abstract-3.4" class="pilcrow">¶</a>
-</li>
-        <li id="section-abstract-3.5">verifiable stopping: did it stop, and can that be shown.<a href="#section-abstract-3.5" class="pilcrow">¶</a>
+        <li id="section-abstract-3.3">stopping: did an agent that was told to stop, and everything it started, actually stop.<a href="#section-abstract-3.3" class="pilcrow">¶</a>
 </li>
       </ol>
-<p id="section-abstract-4">It separates these from mandate conformance, a related question that is out of scope. It explains why existing mechanisms each answer only part of the question, describes use cases, and sets out requirements for a verifiable agent liveness mechanism.<a href="#section-abstract-4" class="pilcrow">¶</a></p>
+<p id="section-abstract-4">It explains what existing mechanisms contribute and where they leave gaps, describes use cases, and sets out requirements for evidence that a third party can verify. How an agent is authorized, how a stop is ordered, and whether an agent behaves as it should are related questions that belong elsewhere.<a href="#section-abstract-4" class="pilcrow">¶</a></p>
 </section>
 <section class="note rfcEditorRemove" id="section-note.1">
       <h2 id="name-discussion-venues">
@@ -1313,7 +1307,7 @@ li > p:last-of-type:only-child {
         time. It is inappropriate to use Internet-Drafts as reference
         material or to cite them other than as "work in progress."<a href="#section-boilerplate.1-3" class="pilcrow">¶</a></p>
 <p id="section-boilerplate.1-4">
-        This Internet-Draft will expire on 17 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
+        This Internet-Draft will expire on 24 June 2027.<a href="#section-boilerplate.1-4" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="copyright">
@@ -1344,73 +1338,64 @@ li > p:last-of-type:only-child {
 <nav class="toc"><ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1">
             <p id="section-toc.1-1.1.1" class="keepWithNext"><a href="#section-1" class="auto internal xref">1</a>.  <a href="#name-introduction" class="internal xref">Introduction</a></p>
+<ul class="compact toc ulBare ulEmpty">
+<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.1.2.1">
+                <p id="section-toc.1-1.1.2.1.1" class="keepWithNext"><a href="#section-1.1" class="auto internal xref">1.1</a>.  <a href="#name-purpose-and-next-steps" class="internal xref">Purpose and Next Steps</a></p>
+</li>
+            </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.2">
             <p id="section-toc.1-1.2.1" class="keepWithNext"><a href="#section-2" class="auto internal xref">2</a>.  <a href="#name-terminology" class="internal xref">Terminology</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3">
-            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-the-problem-five-questions-" class="internal xref">The Problem: Five Questions in One</a></p>
+            <p id="section-toc.1-1.3.1"><a href="#section-3" class="auto internal xref">3</a>.  <a href="#name-the-problem" class="internal xref">The Problem</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.1">
-                <p id="section-toc.1-1.3.2.1.1" class="keepWithNext"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-existence-which-agents-are-" class="internal xref">Existence: which agents are running?</a></p>
+                <p id="section-toc.1-1.3.2.1.1"><a href="#section-3.1" class="auto internal xref">3.1</a>.  <a href="#name-existence-which-agents-is-t" class="internal xref">Existence: which agents is this host running?</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.2">
                 <p id="section-toc.1-1.3.2.2.1"><a href="#section-3.2" class="auto internal xref">3.2</a>.  <a href="#name-liveness-is-this-instance-r" class="internal xref">Liveness: is this instance running now?</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.3">
-                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-operational-health-is-it-ma" class="internal xref">Operational health: is it making progress?</a></p>
+                <p id="section-toc.1-1.3.2.3.1"><a href="#section-3.3" class="auto internal xref">3.3</a>.  <a href="#name-stopping-did-it-actually-st" class="internal xref">Stopping: did it actually stop?</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.4">
-                <p id="section-toc.1-1.3.2.4.1"><a href="#section-3.4" class="auto internal xref">3.4</a>.  <a href="#name-authorization-validity-is-i" class="internal xref">Authorization validity: is it still backed by a valid authorization?</a></p>
+                <p id="section-toc.1-1.3.2.4.1"><a href="#section-3.4" class="auto internal xref">3.4</a>.  <a href="#name-the-problem-in-rats-terms" class="internal xref">The problem in RATS terms</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.5">
-                <p id="section-toc.1-1.3.2.5.1"><a href="#section-3.5" class="auto internal xref">3.5</a>.  <a href="#name-stopping-can-it-be-stopped-" class="internal xref">Stopping: can it be stopped, and can the stop be shown?</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.3.2.6">
-                <p id="section-toc.1-1.3.2.6.1"><a href="#section-3.6" class="auto internal xref">3.6</a>.  <a href="#name-related-but-out-of-scope-ma" class="internal xref">Related but out of scope: mandate conformance and behavioral alignment</a></p>
+                <p id="section-toc.1-1.3.2.5.1"><a href="#section-3.5" class="auto internal xref">3.5</a>.  <a href="#name-related-questions-that-are-" class="internal xref">Related questions that are out of scope</a></p>
 </li>
             </ul>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4">
-            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-why-existing-mechanisms-fal" class="internal xref">Why Existing Mechanisms Fall Short</a></p>
-<ul class="compact toc ulBare ulEmpty">
-<li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.1">
-                <p id="section-toc.1-1.4.2.1.1"><a href="#section-4.1" class="auto internal xref">4.1</a>.  <a href="#name-security-event-profiles" class="internal xref">Security event profiles</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.4.2.2">
-                <p id="section-toc.1-1.4.2.2.1"><a href="#section-4.2" class="auto internal xref">4.2</a>.  <a href="#name-summary" class="internal xref">Summary</a></p>
-</li>
-            </ul>
+            <p id="section-toc.1-1.4.1"><a href="#section-4" class="auto internal xref">4</a>.  <a href="#name-existing-mechanisms" class="internal xref">Existing Mechanisms</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5">
             <p id="section-toc.1-1.5.1"><a href="#section-5" class="auto internal xref">5</a>.  <a href="#name-use-cases" class="internal xref">Use Cases</a></p>
 <ul class="compact toc ulBare ulEmpty">
 <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.1">
-                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-runaway-consumption" class="internal xref">Runaway consumption</a></p>
+                <p id="section-toc.1-1.5.2.1.1"><a href="#section-5.1" class="auto internal xref">5.1</a>.  <a href="#name-incident-response-across-or" class="internal xref">Incident response across organizations</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.2">
-                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-orphaned-agents" class="internal xref">Orphaned agents</a></p>
+                <p id="section-toc.1-1.5.2.2.1"><a href="#section-5.2" class="auto internal xref">5.2</a>.  <a href="#name-runaway-consumption" class="internal xref">Runaway consumption</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.3">
-                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-incident-response-and-cross" class="internal xref">Incident response and cross-domain stop</a></p>
+                <p id="section-toc.1-1.5.2.3.1"><a href="#section-5.3" class="auto internal xref">5.3</a>.  <a href="#name-orphaned-agents" class="internal xref">Orphaned agents</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.4">
-                <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-human-oversight-obligations" class="internal xref">Human oversight obligations</a></p>
+                <p id="section-toc.1-1.5.2.4.1"><a href="#section-5.4" class="auto internal xref">5.4</a>.  <a href="#name-human-oversight" class="internal xref">Human oversight</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.5">
-                <p id="section-toc.1-1.5.2.5.1"><a href="#section-5.5" class="auto internal xref">5.5</a>.  <a href="#name-usage-accounting" class="internal xref">Usage accounting</a></p>
+                <p id="section-toc.1-1.5.2.5.1"><a href="#section-5.5" class="auto internal xref">5.5</a>.  <a href="#name-physical-processes" class="internal xref">Physical processes</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.6">
-                <p id="section-toc.1-1.5.2.6.1"><a href="#section-5.6" class="auto internal xref">5.6</a>.  <a href="#name-fail-safe-in-physical-proce" class="internal xref">Fail-safe in physical processes</a></p>
+                <p id="section-toc.1-1.5.2.6.1"><a href="#section-5.6" class="auto internal xref">5.6</a>.  <a href="#name-counterparty-verification" class="internal xref">Counterparty verification</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.7">
-                <p id="section-toc.1-1.5.2.7.1"><a href="#section-5.7" class="auto internal xref">5.7</a>.  <a href="#name-disconnected-and-air-gapped" class="internal xref">Disconnected and air-gapped deployments</a></p>
+                <p id="section-toc.1-1.5.2.7.1"><a href="#section-5.7" class="auto internal xref">5.7</a>.  <a href="#name-usage-accounting" class="internal xref">Usage accounting</a></p>
 </li>
               <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.8">
-                <p id="section-toc.1-1.5.2.8.1"><a href="#section-5.8" class="auto internal xref">5.8</a>.  <a href="#name-counterparty-verification" class="internal xref">Counterparty verification</a></p>
-</li>
-              <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.5.2.9">
-                <p id="section-toc.1-1.5.2.9.1"><a href="#section-5.9" class="auto internal xref">5.9</a>.  <a href="#name-stream-hygiene-for-ephemera" class="internal xref">Stream hygiene for ephemeral agents</a></p>
+                <p id="section-toc.1-1.5.2.8.1"><a href="#section-5.8" class="auto internal xref">5.8</a>.  <a href="#name-disconnected-deployments" class="internal xref">Disconnected deployments</a></p>
 </li>
             </ul>
 </li>
@@ -1444,10 +1429,13 @@ li > p:last-of-type:only-child {
             <p id="section-toc.1-1.12.1"><a href="#appendix-A" class="auto internal xref">Appendix A</a>.  <a href="#name-open-questions" class="internal xref">Open Questions</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.13">
-            <p id="section-toc.1-1.13.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-document-history" class="internal xref">Document History</a></p>
+            <p id="section-toc.1-1.13.1"><a href="#appendix-B" class="auto internal xref">Appendix B</a>.  <a href="#name-use-of-ai-tools" class="internal xref">Use of AI Tools</a></p>
 </li>
           <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.14">
-            <p id="section-toc.1-1.14.1"><a href="#appendix-C" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
+            <p id="section-toc.1-1.14.1"><a href="#appendix-C" class="auto internal xref">Appendix C</a>.  <a href="#name-document-history" class="internal xref">Document History</a></p>
+</li>
+          <li class="compact toc ulBare ulEmpty" id="section-toc.1-1.15">
+            <p id="section-toc.1-1.15.1"><a href="#appendix-D" class="auto internal xref"></a><a href="#name-authors-address" class="internal xref">Author's Address</a></p>
 </li>
         </ul>
 </nav>
@@ -1458,38 +1446,42 @@ li > p:last-of-type:only-child {
       <h2 id="name-introduction">
 <a href="#section-1" class="section-number selfRef">1. </a><a href="#name-introduction" class="section-name selfRef">Introduction</a>
       </h2>
-<p id="section-1-1">An AI agent is a workload that acts on behalf of a principal. It often delegates work to sub-agents that it creates at run time. One deployment may run thousands of agent instances at different delegation depths; many last seconds, some last months.<a href="#section-1-1" class="pilcrow">¶</a></p>
-<p id="section-1-2">Organizations deploying such agents report a common gap. They cannot reliably tell:<a href="#section-1-2" class="pilcrow">¶</a></p>
+<p id="section-1-1">An AI agent is a workload that acts on behalf of a principal. It often delegates work to other agents that it creates at run time. One deployment may run thousands of agent instances, many of them for only a few seconds.<a href="#section-1-1" class="pilcrow">¶</a></p>
+<p id="section-1-2">Existing mechanisms each tell part of the story:<a href="#section-1-2" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-1-3.1">which agents are running;<a href="#section-1-3.1" class="pilcrow">¶</a>
+<li class="normal" id="section-1-3.1">Remote attestation shows what a component is when the evidence is produced.<a href="#section-1-3.1" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-1-3.2">whether those agents are making progress;<a href="#section-1-3.2" class="pilcrow">¶</a>
+        <li class="normal" id="section-1-3.2">Authorization protocols establish what it may do.<a href="#section-1-3.2" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-1-3.3">whether they are still authorized;<a href="#section-1-3.3" class="pilcrow">¶</a>
+        <li class="normal" id="section-1-3.3">Security events report changes that an authority has decided.<a href="#section-1-3.3" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-1-3.4">whether an agent that was told to stop has actually stopped.<a href="#section-1-3.4" class="pilcrow">¶</a>
+        <li class="normal" id="section-1-3.4">Gateways and enforcement points see the traffic that crosses them.<a href="#section-1-3.4" class="pilcrow">¶</a>
 </li>
       </ul>
-<p id="section-1-4">Agent gateways are being deployed partly to fill this gap, but a gateway sees only traffic that crosses it.<a href="#section-1-4" class="pilcrow">¶</a></p>
-<p id="section-1-5">Existing mechanisms each cover a different part:<a href="#section-1-5" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-1-6.1">Remote attestation establishes what a component is at a point in time.<a href="#section-1-6.1" class="pilcrow">¶</a>
+<p id="section-1-4">None of them shows, in a way that a third party can verify, that an agent instance is running now, that a host's account of what it runs is complete, or that an agent that was stopped is gone.<a href="#section-1-4" class="pilcrow">¶</a></p>
+<p id="section-1-5">A neighbouring gap is already on record. <span>[<a href="#RFC9683" class="cite xref">RFC9683</a>]</span>, on the integrity of network devices, places continuous, in-memory run-time attestation out of its scope. That concerns whether running software is still intact. This document concerns something simpler that is also missing: whether a particular agent is still running at all.<a href="#section-1-5" class="pilcrow">¶</a></p>
+<p id="section-1-6">The problem is not unique to AI agents. It applies to any short-lived workload whose user has to rely on someone else's runtime. Agents make it pressing, because they start other agents without a person involved, act across organizations, and are expected to stop when told to.<a href="#section-1-6" class="pilcrow">¶</a></p>
+<div id="sec-purpose-and-next-steps">
+<section id="section-1.1">
+        <h3 id="name-purpose-and-next-steps">
+<a href="#section-1.1" class="section-number selfRef">1.1. </a><a href="#name-purpose-and-next-steps" class="section-name selfRef">Purpose and Next Steps</a>
+        </h3>
+<p id="section-1.1-1">The purpose of this document is to find out whether developers and operators need evidence of agent liveness, and whether they would use it. It specifies no protocol, and that is deliberate. The author has explored one approach, to test whether the requirements in Section 6 can be met, and intends to publish it as a separate document if there is demand for it.<a href="#section-1.1-1" class="pilcrow">¶</a></p>
+<p id="section-1.1-2">The author would like to hear from people who build or run agents, agent platforms and runtimes, and from those who rely on agents run by others:<a href="#section-1.1-2" class="pilcrow">¶</a></p>
+<ol start="1" type="1" class="normal type-1" id="section-1.1-3">
+<li id="section-1.1-3.1">
+            <strong>Need.</strong> Have you had to know whether an agent or workload was still running, or had really stopped, and been unable to find out? What did you do instead?<a href="#section-1.1-3.1" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-1-6.2">Authorization protocols establish what it may do.<a href="#section-1-6.2" class="pilcrow">¶</a>
+          <li id="section-1.1-3.2">
+            <strong>Demand.</strong> If this evidence were available, would you produce it in your runtime, or check it in your service? What would stop you?<a href="#section-1.1-3.2" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-1-6.3">Security event profiles report changes an authority has decided.<a href="#section-1-6.3" class="pilcrow">¶</a>
+          <li id="section-1.1-3.3">
+            <strong>Existing work.</strong> Do you already use something that does this, or that could with a small extension?<a href="#section-1.1-3.3" class="pilcrow">¶</a>
 </li>
-      </ul>
-<p id="section-1-7">None of them establishes, in a way a third party can verify, that:<a href="#section-1-7" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-1-8.1">a component is still running now;<a href="#section-1-8.1" class="pilcrow">¶</a>
-</li>
-        <li class="normal" id="section-1-8.2">the set of running agents is what its host claims;<a href="#section-1-8.2" class="pilcrow">¶</a>
-</li>
-        <li class="normal" id="section-1-8.3">an agent that was stopped no longer exists.<a href="#section-1-8.3" class="pilcrow">¶</a>
-</li>
-      </ul>
-<p id="section-1-9">This document describes the problem and the requirements. Solutions are out of scope.<a href="#section-1-9" class="pilcrow">¶</a></p>
+        </ol>
+<p id="section-1.1-4">"We do not need this, because..." is as useful an answer as "yes". Appendix A lists more specific questions. Please raise comments as issues in the source repository, <span><a href="https://github.com/TomSatoGH/agent-liveness/issues">https://github.com/TomSatoGH/agent-liveness/issues</a></span>, or send them to the author by email.<a href="#section-1.1-4" class="pilcrow">¶</a></p>
+</section>
+</div>
 </section>
 </div>
 <div id="sec-terminology">
@@ -1498,7 +1490,7 @@ li > p:last-of-type:only-child {
 <a href="#section-2" class="section-number selfRef">2. </a><a href="#name-terminology" class="section-name selfRef">Terminology</a>
       </h2>
 <p id="section-2-1">The key words "<span class="bcp14">MUST</span>", "<span class="bcp14">MUST NOT</span>", "<span class="bcp14">REQUIRED</span>", "<span class="bcp14">SHALL</span>", "<span class="bcp14">SHALL NOT</span>", "<span class="bcp14">SHOULD</span>", "<span class="bcp14">SHOULD NOT</span>", "<span class="bcp14">RECOMMENDED</span>", "<span class="bcp14">NOT RECOMMENDED</span>", "<span class="bcp14">MAY</span>", and "<span class="bcp14">OPTIONAL</span>" in this document are to be interpreted as described in BCP 14 <span>[<a href="#RFC2119" class="cite xref">RFC2119</a>]</span> <span>[<a href="#RFC8174" class="cite xref">RFC8174</a>]</span> when, and only when, they appear in all capitals, as shown here. In this document they state requirements on solutions (Section 6), not on implementations of this document.<a href="#section-2-1" class="pilcrow">¶</a></p>
-<p id="section-2-2">The RATS terms Attester, Verifier, Relying Party and Evidence are used as defined in <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span>. In addition:<a href="#section-2-2" class="pilcrow">¶</a></p>
+<p id="section-2-2">The terms Attester, Attesting Environment, Target Environment, Verifier, Relying Party, Evidence and Attestation Result are used as defined in <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span>. In addition:<a href="#section-2-2" class="pilcrow">¶</a></p>
 <table class="center" id="table-1">
         <caption><a href="#table-1" class="selfRef">Table 1</a></caption>
 <thead>
@@ -1510,68 +1502,47 @@ li > p:last-of-type:only-child {
         <tbody>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Agent</td>
-            <td class="text-left" rowspan="1" colspan="1">A workload that acts within policy on behalf of a principal, deciding which action to take next and taking it through tools or interfaces</td>
+            <td class="text-left" rowspan="1" colspan="1">A workload that acts on behalf of a principal, deciding which action to take next and taking it through tools or interfaces</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Instance</td>
-            <td class="text-left" rowspan="1" colspan="1">One running execution of an agent. One agent workload, named by one workload identifier <span>[<a href="#WIMSE-ARCH" class="cite xref">WIMSE-ARCH</a>]</span>, can have many instances, including instances started by other instances</td>
+            <td class="text-left" rowspan="1" colspan="1">One running execution of an agent. One agent workload, named by one workload identifier <span>[<a href="#WIMSE-ARCH" class="cite xref">WIMSE-ARCH</a>]</span>, can have many instances</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Subject</td>
             <td class="text-left" rowspan="1" colspan="1">An agent instance whose liveness is in question</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">Host</td>
-            <td class="text-left" rowspan="1" colspan="1">The runtime that executes subjects and can produce evidence about them: an agent platform, a container runtime, or an operating environment that governs agents. In RATS terms the host is an Attester for the subjects it runs</td>
+            <td class="text-left" rowspan="1" colspan="1">Descendant</td>
+            <td class="text-left" rowspan="1" colspan="1">An instance started by the subject, directly or through other instances</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">Agent liveness</td>
-            <td class="text-left" rowspan="1" colspan="1">The property that a specific agent instance is executing at a given time. It is not human liveness or presence (whether a person is present), and not biometric liveness detection</td>
+            <td class="text-left" rowspan="1" colspan="1">Host</td>
+            <td class="text-left" rowspan="1" colspan="1">The runtime that executes subjects and can produce evidence about them, such as an agent platform, a container runtime or an operating environment</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Liveness</td>
+            <td class="text-left" rowspan="1" colspan="1">The property that a specific agent instance is executing at a given time. It does not refer to whether a person is present, or to biometric liveness detection</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Live set</td>
-            <td class="text-left" rowspan="1" colspan="1">The set of subjects a host is executing at a given time</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Operational health</td>
-            <td class="text-left" rowspan="1" colspan="1">The property that a live subject is making progress within expected operational bounds (responsiveness, progress, resource use). The host can observe it without knowing what the subject is authorized to do</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Authorization validity</td>
-            <td class="text-left" rowspan="1" colspan="1">The property that a subject's continued execution is backed by an authorization (for example a mandate or grant) that is currently valid and neither revoked nor suspended</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Mandate conformance</td>
-            <td class="text-left" rowspan="1" colspan="1">The property that a subject's actions fall within what its authorization permits. Out of scope (Section 3.6)</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Closure</td>
-            <td class="text-left" rowspan="1" colspan="1">The condition that a subject, and any authority it delegated, can no longer produce effects after a stop or revocation decision <span>[<a href="#WATTS-CLOSURE" class="cite xref">WATTS-CLOSURE</a>]</span>
-</td>
+            <td class="text-left" rowspan="1" colspan="1">The set of subjects that a host is executing at a given time</td>
           </tr>
         </tbody>
       </table>
 </section>
 </div>
-<div id="sec-the-problem-five-questions-in-one">
+<div id="sec-the-problem">
 <section id="section-3">
-      <h2 id="name-the-problem-five-questions-">
-<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-the-problem-five-questions-" class="section-name selfRef">The Problem: Five Questions in One</a>
+      <h2 id="name-the-problem">
+<a href="#section-3" class="section-number selfRef">3. </a><a href="#name-the-problem" class="section-name selfRef">The Problem</a>
       </h2>
-<div id="sec-existence-which-agents-are-running">
+<div id="sec-existence-which-agents-is-this-host-running">
 <section id="section-3.1">
-        <h3 id="name-existence-which-agents-are-">
-<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-existence-which-agents-are-" class="section-name selfRef">Existence: which agents are running?</a>
+        <h3 id="name-existence-which-agents-is-t">
+<a href="#section-3.1" class="section-number selfRef">3.1. </a><a href="#name-existence-which-agents-is-t" class="section-name selfRef">Existence: which agents is this host running?</a>
         </h3>
-<p id="section-3.1-1">Operators need an inventory of running subjects across hosts and domains. Three things make that hard:<a href="#section-3.1-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-3.1-2.1">Agents created dynamically by other agents are often invisible to inventory systems built for long-lived services.<a href="#section-3.1-2.1" class="pilcrow">¶</a>
-</li>
-          <li class="normal" id="section-3.1-2.2">An inventory reported by a host is only as trustworthy as the host.<a href="#section-3.1-2.2" class="pilcrow">¶</a>
-</li>
-          <li class="normal" id="section-3.1-2.3">There is no standard way for a host to commit to its live set so that omissions can be detected later.<a href="#section-3.1-2.3" class="pilcrow">¶</a>
-</li>
-        </ul>
+<p id="section-3.1-1">Agents created by other agents are often invisible to inventory systems built for long-lived services. A host can report what it runs, but a relying party has no way to tell whether the report is complete, and no standard way to hold the host to it later.<a href="#section-3.1-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-liveness-is-this-instance-running-now">
@@ -1579,248 +1550,164 @@ li > p:last-of-type:only-child {
         <h3 id="name-liveness-is-this-instance-r">
 <a href="#section-3.2" class="section-number selfRef">3.2. </a><a href="#name-liveness-is-this-instance-r" class="section-name selfRef">Liveness: is this instance running now?</a>
         </h3>
-<p id="section-3.2-1">Attestation evidence is fresh only at the moment it is produced. Between attestations, a verifier cannot tell a subject that is running from one that crashed, was killed, or was silently replaced, unless it receives fresh, authenticated evidence.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
-<p id="section-3.2-2">Transport keep-alives show that a connection is open, not that a specific subject exists. Where many subjects share one host, a host-level signal says nothing about any one subject.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
+<p id="section-3.2-1">Attestation evidence is fresh when it is produced. Between one attestation and the next, a verifier cannot tell a subject that is running from one that crashed, was stopped, or was replaced.<a href="#section-3.2-1" class="pilcrow">¶</a></p>
+<p id="section-3.2-2">Transport keep-alives show that a connection is open, not that a specific subject exists. Where many subjects share a host, evidence about the host says nothing about any one of them.<a href="#section-3.2-2" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="sec-operational-health-is-it-making-progress">
+<div id="sec-stopping-did-it-actually-stop">
 <section id="section-3.3">
-        <h3 id="name-operational-health-is-it-ma">
-<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-operational-health-is-it-ma" class="section-name selfRef">Operational health: is it making progress?</a>
+        <h3 id="name-stopping-did-it-actually-st">
+<a href="#section-3.3" class="section-number selfRef">3.3. </a><a href="#name-stopping-did-it-actually-st" class="section-name selfRef">Stopping: did it actually stop?</a>
         </h3>
-<p id="section-3.3-1">A subject can be live but stuck, looping, waiting indefinitely on a model or a human, or consuming far more resources than expected. Such "zombie" and "runaway" agents cause cost overruns and operational risk while looking fine to systems that check only presence.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
-<p id="section-3.3-2">Operational health concerns progress, not correctness:<a href="#section-3.3-2" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-3.3-3.1">A looping subject may be acting entirely within its authorization.<a href="#section-3.3-3.1" class="pilcrow">¶</a>
-</li>
-          <li class="normal" id="section-3.3-3.2">A subject acting outside its authorization may be operationally healthy and productive.<a href="#section-3.3-3.2" class="pilcrow">¶</a>
-</li>
-        </ul>
-<p id="section-3.3-4">Operational health is therefore distinct from mandate conformance (Section 3.6), and is judged from progress signals alone.<a href="#section-3.3-4" class="pilcrow">¶</a></p>
+<p id="section-3.3-1">An instruction to stop, or the revocation of a credential, is not evidence that an agent has ceased to run. Neither is silence: a subject that sends nothing may have stopped, or be idle, or be cut off. An agent may also have started others, on the same host or elsewhere, that continue without it.<a href="#section-3.3-1" class="pilcrow">¶</a></p>
+<p id="section-3.3-2">This matters most between organizations. The party that orders a stop usually cannot see into the runtime where the agent was running, and has only the other party's word that it stopped.<a href="#section-3.3-2" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="sec-authorization-validity-is-it-still-backed-by-a-valid-authorization">
+<div id="sec-the-problem-in-rats-terms">
 <section id="section-3.4">
-        <h3 id="name-authorization-validity-is-i">
-<a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-authorization-validity-is-i" class="section-name selfRef">Authorization validity: is it still backed by a valid authorization?</a>
+        <h3 id="name-the-problem-in-rats-terms">
+<a href="#section-3.4" class="section-number selfRef">3.4. </a><a href="#name-the-problem-in-rats-terms" class="section-name selfRef">The problem in RATS terms</a>
         </h3>
-<p id="section-3.4-1">Credentials and grants often remain valid for longer than the task, the delegation, or the employment of the human responsible. Revoking a token does not stop an agent that already holds downstream capabilities, has cached results, or runs on a schedule. Continued execution is rarely tied to continued authorization, so an agent can outlive the reason it was started.<a href="#section-3.4-1" class="pilcrow">¶</a></p>
-<p id="section-3.4-2">This question asks only whether a valid, unrevoked authorization exists for the subject now. It does not ask whether the subject's actions conform to that authorization.<a href="#section-3.4-2" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="sec-stopping-can-it-be-stopped-and-can-the-stop-be-shown">
-<section id="section-3.5">
-        <h3 id="name-stopping-can-it-be-stopped-">
-<a href="#section-3.5" class="section-number selfRef">3.5. </a><a href="#name-stopping-can-it-be-stopped-" class="section-name selfRef">Stopping: can it be stopped, and can the stop be shown?</a>
-        </h3>
-<p id="section-3.5-1">A stop or revocation instruction is not evidence that the subject, and every sub-agent it created, has ceased to run. In cross-domain settings, the party that issued a revocation usually cannot verify the outcome inside another organization's runtime. Without verifiable evidence of absence, "the agent was stopped" is an unverifiable claim.<a href="#section-3.5-1" class="pilcrow">¶</a></p>
-<p id="section-3.5-2">Signalling a stop across organizational boundaries, and recording that the signal was delivered and applied by relying parties, is addressed by <span>[<a href="#ASF" class="cite xref">ASF</a>]</span>. That evidence shows that the parties relying on an agent stopped accepting it. It cannot show that the agent stopped running. This document is concerned with the latter.<a href="#section-3.5-2" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="sec-related-but-out-of-scope-mandate-conformance-and-behavioral-alignment">
-<section id="section-3.6">
-        <h3 id="name-related-but-out-of-scope-ma">
-<a href="#section-3.6" class="section-number selfRef">3.6. </a><a href="#name-related-but-out-of-scope-ma" class="section-name selfRef">Related but out of scope: mandate conformance and behavioral alignment</a>
-        </h3>
-<p id="section-3.6-1">Two further questions are important but distinct from the five above:<a href="#section-3.6-1" class="pilcrow">¶</a></p>
+<p id="section-3.4-1">The remote attestation architecture <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> already has the roles that are needed:<a href="#section-3.4-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-3.6-2.1">
-            <strong>Mandate conformance:</strong> whether a subject's actions fall within what its authorization permits.<a href="#section-3.6-2.1" class="pilcrow">¶</a>
+<li class="normal" id="section-3.4-2.1">
+            <strong>Who produces the evidence?</strong> The host. It is the Attesting Environment, and the agent instances it runs are its Target Environments.<a href="#section-3.4-2.1" class="pilcrow">¶</a>
 </li>
-          <li class="normal" id="section-3.6-2.2">
-            <strong>Behavioral alignment:</strong> whether its behavior is consistent with what is expected of it.<a href="#section-3.6-2.2" class="pilcrow">¶</a>
+          <li class="normal" id="section-3.4-2.2">
+            <strong>What signs the evidence, and why is that trusted?</strong> A key held by the host. The host itself is attested by the layer below it, for example a confidential virtual machine or a hardware root of trust.<a href="#section-3.4-2.2" class="pilcrow">¶</a>
+</li>
+          <li class="normal" id="section-3.4-2.3">
+            <strong>Who is the Verifier?</strong> A party chosen by the Relying Party: its own service, or an independent one. A Relying Party may act as its own Verifier.<a href="#section-3.4-2.3" class="pilcrow">¶</a>
+</li>
+          <li class="normal" id="section-3.4-2.4">
+            <strong>Who is the Relying Party?</strong> A party that needs to know whether an agent is running or has stopped: an operator, a customer, a service that the agent calls, an incident responder or an auditor. It is often in a different organization from the host.<a href="#section-3.4-2.4" class="pilcrow">¶</a>
+</li>
+          <li class="normal" id="section-3.4-2.5">
+            <strong>What does it decide?</strong> Whether to go on relying on an agent, or to accept that a stop took effect.<a href="#section-3.4-2.5" class="pilcrow">¶</a>
+</li>
+          <li class="normal" id="section-3.4-2.6">
+            <strong>Passport or background check?</strong> Either could apply.<a href="#section-3.4-2.6" class="pilcrow">¶</a>
 </li>
         </ul>
-<p id="section-3.6-3">Answering them requires the semantics of the authorization or a model of expected behavior. That is the role of policy enforcement points, audit systems and behavioral-trust mechanisms.<a href="#section-3.6-3" class="pilcrow">¶</a></p>
-<p id="section-3.6-4">A liveness mechanism does not judge conformance or alignment. It needs only a hook:<a href="#section-3.6-4" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-3.6-5">
-<li id="section-3.6-5.1">An enforcement or audit function determines a violation (for example, signalled as a mandate violation event over Shared Signals).<a href="#section-3.6-5.1" class="pilcrow">¶</a>
-</li>
-          <li id="section-3.6-5.2">An authority decides to hold or revoke the subject's authorization.<a href="#section-3.6-5.2" class="pilcrow">¶</a>
-</li>
-          <li id="section-3.6-5.3">The loss of authorization validity (Section 3.4) causes the subject to stop.<a href="#section-3.6-5.3" class="pilcrow">¶</a>
-</li>
-          <li id="section-3.6-5.4">Liveness evidence (Section 3.5) shows that it did.<a href="#section-3.6-5.4" class="pilcrow">¶</a>
-</li>
-        </ol>
+<p id="section-3.4-3">Two things are missing. First, evidence usually describes a Target Environment that exists. There is no common way to state that one no longer does, or that a list of them is complete. Second, a host may run thousands of short-lived instances, so attesting each one separately at every interval is not practical.<a href="#section-3.4-3" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-related-questions-that-are-out-of-scope">
+<section id="section-3.5">
+        <h3 id="name-related-questions-that-are-">
+<a href="#section-3.5" class="section-number selfRef">3.5. </a><a href="#name-related-questions-that-are-" class="section-name selfRef">Related questions that are out of scope</a>
+        </h3>
 <table class="center" id="table-2">
           <caption><a href="#table-2" class="selfRef">Table 2</a></caption>
 <thead>
             <tr>
-              <th class="text-left" rowspan="1" colspan="1">Property</th>
               <th class="text-left" rowspan="1" colspan="1">Question</th>
-              <th class="text-left" rowspan="1" colspan="1">Judged by</th>
-              <th class="text-left" rowspan="1" colspan="1">Needs authorization semantics</th>
-              <th class="text-left" rowspan="1" colspan="1">In scope</th>
+              <th class="text-left" rowspan="1" colspan="1">Why it is separate</th>
+              <th class="text-left" rowspan="1" colspan="1">Where it belongs</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Liveness</td>
-              <td class="text-left" rowspan="1" colspan="1">Is it executing?</td>
-              <td class="text-left" rowspan="1" colspan="1">Host, verifier</td>
-              <td class="text-left" rowspan="1" colspan="1">No</td>
-              <td class="text-left" rowspan="1" colspan="1">Yes</td>
+              <td class="text-left" rowspan="1" colspan="1">Is the agent still authorized?</td>
+              <td class="text-left" rowspan="1" colspan="1">An agent can run after its authorization ends, and can stop while it is still valid</td>
+              <td class="text-left" rowspan="1" colspan="1">Authorization, credential and token status mechanisms</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Operational health</td>
-              <td class="text-left" rowspan="1" colspan="1">Is it making progress?</td>
-              <td class="text-left" rowspan="1" colspan="1">Host</td>
-              <td class="text-left" rowspan="1" colspan="1">No</td>
-              <td class="text-left" rowspan="1" colspan="1">Yes</td>
+              <td class="text-left" rowspan="1" colspan="1">How is a stop ordered and delivered?</td>
+              <td class="text-left" rowspan="1" colspan="1">Delivery shows that an instruction arrived, not that it took effect</td>
+              <td class="text-left" rowspan="1" colspan="1">Security events, for example <span>[<a href="#ASF" class="cite xref">ASF</a>]</span>
+</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Authorization validity</td>
-              <td class="text-left" rowspan="1" colspan="1">Is a valid, unrevoked authorization in place?</td>
-              <td class="text-left" rowspan="1" colspan="1">Authorization issuer, via status or events</td>
-              <td class="text-left" rowspan="1" colspan="1">No</td>
-              <td class="text-left" rowspan="1" colspan="1">Yes (as input)</td>
+              <td class="text-left" rowspan="1" colspan="1">Can the agent still act?</td>
+              <td class="text-left" rowspan="1" colspan="1">Blocking an agent's actions does not end the agent</td>
+              <td class="text-left" rowspan="1" colspan="1">Enforcement points</td>
             </tr>
             <tr>
-              <td class="text-left" rowspan="1" colspan="1">Mandate conformance</td>
-              <td class="text-left" rowspan="1" colspan="1">Are its actions within the authorization?</td>
-              <td class="text-left" rowspan="1" colspan="1">Enforcement point, auditor</td>
-              <td class="text-left" rowspan="1" colspan="1">Yes</td>
-              <td class="text-left" rowspan="1" colspan="1">No (hook only)</td>
-            </tr>
-            <tr>
-              <td class="text-left" rowspan="1" colspan="1">Behavioral alignment</td>
-              <td class="text-left" rowspan="1" colspan="1">Is it acting as expected of it?</td>
-              <td class="text-left" rowspan="1" colspan="1">Behavioral-trust mechanisms</td>
-              <td class="text-left" rowspan="1" colspan="1">Model of behavior</td>
-              <td class="text-left" rowspan="1" colspan="1">No</td>
+              <td class="text-left" rowspan="1" colspan="1">Are its actions permitted, or as expected?</td>
+              <td class="text-left" rowspan="1" colspan="1">A looping agent may be fully authorized. An agent acting outside its authorization may be running normally</td>
+              <td class="text-left" rowspan="1" colspan="1">Policy enforcement, audit and behavioral analysis</td>
             </tr>
           </tbody>
         </table>
+<p id="section-3.5-2">These connect to liveness at one point. When any of them leads to a decision to stop an agent, liveness evidence can show whether it stopped.<a href="#section-3.5-2" class="pilcrow">¶</a></p>
+<p id="section-3.5-3"><strong>Progress.</strong> Whether a live agent is making progress, or is stuck or looping, lies between the two. A host can often observe it without knowing what the agent is authorized to do, so evidence of liveness could carry it as an option. It is not required here.<a href="#section-3.5-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
 </div>
-<div id="sec-why-existing-mechanisms-fall-short">
+<div id="sec-existing-mechanisms">
 <section id="section-4">
-      <h2 id="name-why-existing-mechanisms-fal">
-<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-why-existing-mechanisms-fal" class="section-name selfRef">Why Existing Mechanisms Fall Short</a>
+      <h2 id="name-existing-mechanisms">
+<a href="#section-4" class="section-number selfRef">4. </a><a href="#name-existing-mechanisms" class="section-name selfRef">Existing Mechanisms</a>
       </h2>
-<p id="section-4-1">This section does not criticize the cited work; each addresses its own scope well. It identifies which of the questions in Section 3 each one answers.<a href="#section-4-1" class="pilcrow">¶</a></p>
+<p id="section-4-1">Each of these mechanisms addresses its own scope well. The table identifies what remains open for the three questions in Section 3.<a href="#section-4-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-3">
         <caption><a href="#table-3" class="selfRef">Table 3</a></caption>
 <thead>
           <tr>
             <th class="text-left" rowspan="1" colspan="1">Mechanism</th>
             <th class="text-left" rowspan="1" colspan="1">What it provides</th>
-            <th class="text-left" rowspan="1" colspan="1">Gap relative to Section 3</th>
+            <th class="text-left" rowspan="1" colspan="1">What remains open</th>
           </tr>
         </thead>
         <tbody>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Remote attestation <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> <span>[<a href="#RFC9711" class="cite xref">RFC9711</a>]</span>
 </td>
-            <td class="text-left" rowspan="1" colspan="1">Verifiable claims about a component at a point in time; freshness of evidence</td>
-            <td class="text-left" rowspan="1" colspan="1">Point-in-time; does not cover the continued execution of many short-lived subjects inside a host</td>
+            <td class="text-left" rowspan="1" colspan="1">Verifiable claims about a component, with freshness</td>
+            <td class="text-left" rowspan="1" colspan="1">No common way to express that an instance is still running, that a set of instances is complete, or that one is gone</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Attestation event streams <span>[<a href="#RATS-SUBSCRIPTION" class="cite xref">RATS-SUBSCRIPTION</a>]</span>
 </td>
-            <td class="text-left" rowspan="1" colspan="1">Periodic pushing of fresh device evidence with a maximum interval</td>
-            <td class="text-left" rowspan="1" colspan="1">Device and platform evidence, not per-agent liveness or live sets</td>
+            <td class="text-left" rowspan="1" colspan="1">Fresh device evidence pushed within a maximum interval</td>
+            <td class="text-left" rowspan="1" colspan="1">Concerns devices, not the many instances inside a host</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Epoch markers <span>[<a href="#RATS-EPOCH" class="cite xref">RATS-EPOCH</a>]</span>
 </td>
             <td class="text-left" rowspan="1" colspan="1">A shared notion of freshness, including for disconnected parties</td>
-            <td class="text-left" rowspan="1" colspan="1">A freshness primitive; does not define liveness evidence</td>
+            <td class="text-left" rowspan="1" colspan="1">A building block. Does not define liveness evidence</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">Transport keep-alives</td>
-            <td class="text-left" rowspan="1" colspan="1">Connection reachability</td>
-            <td class="text-left" rowspan="1" colspan="1">Says nothing about which subjects exist</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Agent management heartbeats <span>[<a href="#SAMP" class="cite xref">SAMP</a>]</span>
+            <td class="text-left" rowspan="1" colspan="1">Condition-bounded credentials <span>[<a href="#WINMAGIC-CBC" class="cite xref">WINMAGIC-CBC</a>]</span>
 </td>
-            <td class="text-left" rowspan="1" colspan="1">Manager-observed reachability; separation of liveness from trust</td>
-            <td class="text-left" rowspan="1" colspan="1">Shared-secret authentication; no attestation; no live-set commitment; no verifiable stop</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Agent-signed heartbeats <span>[<a href="#NBTP" class="cite xref">NBTP</a>]</span>
-</td>
-            <td class="text-left" rowspan="1" colspan="1">Signed per-agent presence with replay protection</td>
-            <td class="text-left" rowspan="1" colspan="1">Asserted by the subject itself; absence detected only locally; cost grows with the number of subjects</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Edge freshness and tamper-evident trails <span>[<a href="#TRAIL" class="cite xref">TRAIL</a>]</span>
-</td>
-            <td class="text-left" rowspan="1" colspan="1">Agent stops when its authorities or witnesses go silent; auditable action records</td>
-            <td class="text-left" rowspan="1" colspan="1">Controls actions at the edge; does not establish which subjects exist inside the host or prove their absence</td>
-          </tr>
-          <tr>
-            <td class="text-left" rowspan="1" colspan="1">Presence-bounded credentials <span>[<a href="#WINMAGIC-CBC" class="cite xref">WINMAGIC-CBC</a>]</span>
-</td>
-            <td class="text-left" rowspan="1" colspan="1">Grants that cannot outlive the workload or its attested conditions</td>
-            <td class="text-left" rowspan="1" colspan="1">Credential lifetime, not observable liveness or live-set evidence</td>
+            <td class="text-left" rowspan="1" colspan="1">Keys that become unusable when the workload or its required conditions are no longer present</td>
+            <td class="text-left" rowspan="1" colspan="1">Ends authentication silently. Others cannot tell a stopped workload from an idle or unreachable one. Not intended for short-lived workloads that share a node's hardware</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Token lifetime and status <span>[<a href="#WIMSE-PRACTICES" class="cite xref">WIMSE-PRACTICES</a>]</span> <span>[<a href="#STATUS-LIST" class="cite xref">STATUS-LIST</a>]</span>
 </td>
             <td class="text-left" rowspan="1" colspan="1">Short-lived tokens; revoked and suspended status</td>
-            <td class="text-left" rowspan="1" colspan="1">Status of a token, not of the running subject</td>
+            <td class="text-left" rowspan="1" colspan="1">The status of a token, not of the running agent</td>
           </tr>
           <tr>
-            <td class="text-left" rowspan="1" colspan="1">Revocation closure model <span>[<a href="#WATTS-CLOSURE" class="cite xref">WATTS-CLOSURE</a>]</span>
+            <td class="text-left" rowspan="1" colspan="1">Edge enforcement and tamper-evident trails <span>[<a href="#TRAIL" class="cite xref">TRAIL</a>]</span>
 </td>
-            <td class="text-left" rowspan="1" colspan="1">Distinguishes a revocation request from closure; closure receipts bounded by declared coverage</td>
-            <td class="text-left" rowspan="1" colspan="1">Defines what closure means; leaves open what evidence shows that a subject no longer runs</td>
+            <td class="text-left" rowspan="1" colspan="1">Signed and witnessed records of calls that cross an edge; stops actions when authorities or witnesses go silent; shows which enclosures exist and can count admitted agents</td>
+            <td class="text-left" rowspan="1" colspan="1">Controls and records actions. Does not show whether a stopped agent is still running, or report on agents that work only inside one enclosure</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Heartbeats from agents or managers <span>[<a href="#NBTP" class="cite xref">NBTP</a>]</span> <span>[<a href="#SAMP" class="cite xref">SAMP</a>]</span>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">Presence reported by each agent, or observed by a manager</td>
+            <td class="text-left" rowspan="1" colspan="1">Cost grows with the number of agents, and a missing heartbeat proves nothing to a third party</td>
+          </tr>
+          <tr>
+            <td class="text-left" rowspan="1" colspan="1">Security events <span>[<a href="#SSF" class="cite xref">SSF</a>]</span> <span>[<a href="#WISE" class="cite xref">WISE</a>]</span>
+</td>
+            <td class="text-left" rowspan="1" colspan="1">Changes in workload credentials, posture and lifecycle, as decided by an authority</td>
+            <td class="text-left" rowspan="1" colspan="1">Report the decision, not the outcome. Name workloads rather than instances. A failed host cannot report its own failure</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">Gateway and API logs</td>
-            <td class="text-left" rowspan="1" colspan="1">Record of traffic that crossed the gateway</td>
-            <td class="text-left" rowspan="1" colspan="1">Blind to idle subjects, internal activity and bypass paths</td>
+            <td class="text-left" rowspan="1" colspan="1">Records of traffic that crossed the gateway</td>
+            <td class="text-left" rowspan="1" colspan="1">Blind to idle agents, internal activity and other paths</td>
           </tr>
         </tbody>
       </table>
-<div id="sec-security-event-profiles">
-<section id="section-4.1">
-        <h3 id="name-security-event-profiles">
-<a href="#section-4.1" class="section-number selfRef">4.1. </a><a href="#name-security-event-profiles" class="section-name selfRef">Security event profiles</a>
-        </h3>
-<p id="section-4.1-1">Shared Signals <span>[<a href="#SSF" class="cite xref">SSF</a>]</span> profiles push changes between organizations. The Workload Identity Security Events profile <span>[<a href="#WISE" class="cite xref">WISE</a>]</span> covers workload credentials, trust levels, posture, and workload lifecycle decisions such as <code>workload-disabled</code> and <code>workload-purged</code>. These are authority decisions. Applied to agents, four gaps appear:<a href="#section-4.1-1" class="pilcrow">¶</a></p>
-<ol start="1" type="1" class="normal type-1" id="section-4.1-2">
-<li id="section-4.1-2.1">
-            <strong>Decision, not outcome.</strong> <code>workload-disabled</code> says the authority suspended the workload and cancelled its credentials. It does not say whether the workload stopped acting (Section 3.5).<a href="#section-4.1-2.1" class="pilcrow">¶</a>
-</li>
-          <li id="section-4.1-2.2">
-            <strong>Workload, not instance.</strong> Subjects are workload identifiers. There is no standard way to name one instance among many, or an instance started by another instance (Section 3.1).<a href="#section-4.1-2.2" class="pilcrow">¶</a>
-</li>
-          <li id="section-4.1-2.3">
-            <strong>No end-of-instance signal.</strong> An instance that completes, crashes or is stopped produces no event. The only "gone" signal, <code>workload-purged</code>, means permanent removal from the trust domain. Receivers cannot tell when to stop trusting, or when to drop a subject from their stream.<a href="#section-4.1-2.3" class="pilcrow">¶</a>
-</li>
-          <li id="section-4.1-2.4">
-            <strong>Silence is not reportable by the silent party.</strong> A host that fails cannot report its own failure. Only a party that expected evidence and stopped receiving it can.<a href="#section-4.1-2.4" class="pilcrow">¶</a>
-</li>
-        </ol>
-<p id="section-4.1-3">Shared Signals are push-on-change. Periodic events sent as heartbeats across trust domains would flood receivers and mix posture with liveness. A liveness mechanism should therefore provide liveness evidence separately, and use event profiles only for transitions.<a href="#section-4.1-3" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="sec-summary">
-<section id="section-4.2">
-        <h3 id="name-summary">
-<a href="#section-4.2" class="section-number selfRef">4.2. </a><a href="#name-summary" class="section-name selfRef">Summary</a>
-        </h3>
-<p id="section-4.2-1">No mechanism identified provides all of the following:<a href="#section-4.2-1" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-4.2-2.1">a host-attested, verifiable statement of the live set;<a href="#section-4.2-2.1" class="pilcrow">¶</a>
-</li>
-          <li class="normal" id="section-4.2-2.2">evidence of a specific subject's absence;<a href="#section-4.2-2.2" class="pilcrow">¶</a>
-</li>
-          <li class="normal" id="section-4.2-2.3">liveness tied to continued authorization;<a href="#section-4.2-2.3" class="pilcrow">¶</a>
-</li>
-          <li class="normal" id="section-4.2-2.4">instance-level identification;<a href="#section-4.2-2.4" class="pilcrow">¶</a>
-</li>
-          <li class="normal" id="section-4.2-2.5">a common way to signal liveness transitions to other domains.<a href="#section-4.2-2.5" class="pilcrow">¶</a>
-</li>
-        </ul>
-</section>
-</div>
+<p id="section-4-3">Security events are pushed when something changes. Sending them periodically as heartbeats would flood receivers and confuse liveness with posture. Liveness evidence and change events are therefore better kept apart, with events used only for transitions.<a href="#section-4-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-use-cases">
@@ -1828,76 +1715,68 @@ li > p:last-of-type:only-child {
       <h2 id="name-use-cases">
 <a href="#section-5" class="section-number selfRef">5. </a><a href="#name-use-cases" class="section-name selfRef">Use Cases</a>
       </h2>
-<div id="sec-runaway-consumption">
+<div id="sec-incident-response-across-organizations">
 <section id="section-5.1">
-        <h3 id="name-runaway-consumption">
-<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-runaway-consumption" class="section-name selfRef">Runaway consumption</a>
+        <h3 id="name-incident-response-across-or">
+<a href="#section-5.1" class="section-number selfRef">5.1. </a><a href="#name-incident-response-across-or" class="section-name selfRef">Incident response across organizations</a>
         </h3>
-<p id="section-5.1-1">A sub-agent enters a loop, consuming model capacity and incurring cost. The operator needs to detect lack of progress, not just presence, and to stop the subject and its descendants.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+<p id="section-5.1-1">An agent of organization A, acting in organization B's systems, is suspected of compromise. A orders it to stop. A, and later a regulator, need evidence that the agent and everything it started have stopped, and not only that a message was delivered.<a href="#section-5.1-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-runaway-consumption">
+<section id="section-5.2">
+        <h3 id="name-runaway-consumption">
+<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-runaway-consumption" class="section-name selfRef">Runaway consumption</a>
+        </h3>
+<p id="section-5.2-1">An agent enters a loop and starts others, consuming model capacity and incurring cost. Blocking its actions does not end the cost. The operator needs to find all the instances involved and confirm that they are gone.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-orphaned-agents">
-<section id="section-5.2">
-        <h3 id="name-orphaned-agents">
-<a href="#section-5.2" class="section-number selfRef">5.2. </a><a href="#name-orphaned-agents" class="section-name selfRef">Orphaned agents</a>
-        </h3>
-<p id="section-5.2-1">A project ends or an employee leaves, but agents they started keep running under credentials that are still valid. The organization needs liveness to depend on a current, accountable authorization.<a href="#section-5.2-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="sec-incident-response-and-cross-domain-stop">
 <section id="section-5.3">
-        <h3 id="name-incident-response-and-cross">
-<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-incident-response-and-cross" class="section-name selfRef">Incident response and cross-domain stop</a>
+        <h3 id="name-orphaned-agents">
+<a href="#section-5.3" class="section-number selfRef">5.3. </a><a href="#name-orphaned-agents" class="section-name selfRef">Orphaned agents</a>
         </h3>
-<p id="section-5.3-1">An agent of organization A, acting in organization B's systems, is suspected of compromise. A revokes its authorization. B, and regulators, need verifiable evidence that the agent and its sub-agents stopped, not only that a message was sent.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
+<p id="section-5.3-1">A project ends or an employee leaves, but agents they started keep running. The organization needs a dependable account of what is still running.<a href="#section-5.3-1" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="sec-human-oversight-obligations">
+<div id="sec-human-oversight">
 <section id="section-5.4">
-        <h3 id="name-human-oversight-obligations">
-<a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-human-oversight-obligations" class="section-name selfRef">Human oversight obligations</a>
+        <h3 id="name-human-oversight">
+<a href="#section-5.4" class="section-number selfRef">5.4. </a><a href="#name-human-oversight" class="section-name selfRef">Human oversight</a>
         </h3>
-<p id="section-5.4-1">Regulation of high-risk AI systems expects people overseeing a system to be able to stop it. For example, Article 14(4)(e) of the EU AI Act <span>[<a href="#EU-AI-ACT" class="cite xref">EU-AI-ACT</a>]</span> requires that they be able to interrupt the system through a 'stop' button or a similar procedure that allows it to come to a halt in a safe state. Showing that this capability exists, and that an interruption took effect, requires evidence that the system actually stopped.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
+<p id="section-5.4-1">Regulation of high-risk AI systems expects people overseeing a system to be able to stop it. For example, Article 14(4)(e) of the EU AI Act <span>[<a href="#EU-AI-ACT" class="cite xref">EU-AI-ACT</a>]</span> requires that they be able to interrupt the system through a 'stop' button or a similar procedure that allows it to come to a halt in a safe state. Evidence that a system did stop would help to show that such an interruption took effect.<a href="#section-5.4-1" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="sec-usage-accounting">
+<div id="sec-physical-processes">
 <section id="section-5.5">
-        <h3 id="name-usage-accounting">
-<a href="#section-5.5" class="section-number selfRef">5.5. </a><a href="#name-usage-accounting" class="section-name selfRef">Usage accounting</a>
+        <h3 id="name-physical-processes">
+<a href="#section-5.5" class="section-number selfRef">5.5. </a><a href="#name-physical-processes" class="section-name selfRef">Physical processes</a>
         </h3>
-<p id="section-5.5-1">Platforms charge, or allocate internal cost, by agent run time. Both provider and customer need run time derived from evidence they can both verify, rather than from the provider's own logs.<a href="#section-5.5-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="sec-fail-safe-in-physical-processes">
-<section id="section-5.6">
-        <h3 id="name-fail-safe-in-physical-proce">
-<a href="#section-5.6" class="section-number selfRef">5.6. </a><a href="#name-fail-safe-in-physical-proce" class="section-name selfRef">Fail-safe in physical processes</a>
-        </h3>
-<p id="section-5.6-1">An agent supervising an industrial process must stop acting if its host fails or loses its authority. The process must be able to detect that condition promptly and fall back to a safe state.<a href="#section-5.6-1" class="pilcrow">¶</a></p>
-</section>
-</div>
-<div id="sec-disconnected-and-air-gapped-deployments">
-<section id="section-5.7">
-        <h3 id="name-disconnected-and-air-gapped">
-<a href="#section-5.7" class="section-number selfRef">5.7. </a><a href="#name-disconnected-and-air-gapped" class="section-name selfRef">Disconnected and air-gapped deployments</a>
-        </h3>
-<p id="section-5.7-1">Hosts that are intermittently connected, or isolated, still need to enforce limits locally. Later they need to prove to a verifier that no period of execution was left out.<a href="#section-5.7-1" class="pilcrow">¶</a></p>
+<p id="section-5.5-1">An agent supervises an industrial process. If its host fails or the agent stops, the process needs to detect this promptly and fall back to a safe state. Before a replacement is started, the operator needs to know that the first agent is no longer running.<a href="#section-5.5-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-counterparty-verification">
-<section id="section-5.8">
+<section id="section-5.6">
         <h3 id="name-counterparty-verification">
-<a href="#section-5.8" class="section-number selfRef">5.8. </a><a href="#name-counterparty-verification" class="section-name selfRef">Counterparty verification</a>
+<a href="#section-5.6" class="section-number selfRef">5.6. </a><a href="#name-counterparty-verification" class="section-name selfRef">Counterparty verification</a>
         </h3>
-<p id="section-5.8-1">A service receiving a request from an agent in another domain wants to confirm, before acting, that the agent is currently live within a trustworthy host and that its authorization is fresh.<a href="#section-5.8-1" class="pilcrow">¶</a></p>
+<p id="section-5.6-1">A service receiving a request from an agent in another domain wants to confirm, before a consequential action, that the agent is running in a host that it can trust.<a href="#section-5.6-1" class="pilcrow">¶</a></p>
 </section>
 </div>
-<div id="sec-stream-hygiene-for-ephemeral-agents">
-<section id="section-5.9">
-        <h3 id="name-stream-hygiene-for-ephemera">
-<a href="#section-5.9" class="section-number selfRef">5.9. </a><a href="#name-stream-hygiene-for-ephemera" class="section-name selfRef">Stream hygiene for ephemeral agents</a>
+<div id="sec-usage-accounting">
+<section id="section-5.7">
+        <h3 id="name-usage-accounting">
+<a href="#section-5.7" class="section-number selfRef">5.7. </a><a href="#name-usage-accounting" class="section-name selfRef">Usage accounting</a>
         </h3>
-<p id="section-5.9-1">A receiver subscribed to security events for many short-lived agent instances needs to know when an instance has ended, so it can stop trusting the instance's credentials and drop it from its stream.<a href="#section-5.9-1" class="pilcrow">¶</a></p>
+<p id="section-5.7-1">Platforms charge, or allocate internal cost, by agent run time. Provider and customer need run time that is based on evidence both can verify.<a href="#section-5.7-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-disconnected-deployments">
+<section id="section-5.8">
+        <h3 id="name-disconnected-deployments">
+<a href="#section-5.8" class="section-number selfRef">5.8. </a><a href="#name-disconnected-deployments" class="section-name selfRef">Disconnected deployments</a>
+        </h3>
+<p id="section-5.8-1">Hosts that are isolated or intermittently connected need to be able to show later, to a verifier, that their account of what ran has no gaps.<a href="#section-5.8-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 </section>
@@ -1907,6 +1786,7 @@ li > p:last-of-type:only-child {
       <h2 id="name-requirements">
 <a href="#section-6" class="section-number selfRef">6. </a><a href="#name-requirements" class="section-name selfRef">Requirements</a>
       </h2>
+<p id="section-6-1">These requirements apply to a mechanism for liveness evidence.<a href="#section-6-1" class="pilcrow">¶</a></p>
 <table class="center" id="table-4">
         <caption><a href="#table-4" class="selfRef">Table 4</a></caption>
 <thead>
@@ -1919,57 +1799,57 @@ li > p:last-of-type:only-child {
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R1</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Third-party verifiability.</strong> Liveness evidence <span class="bcp14">MUST</span> be verifiable by parties other than the host, using keys bound to the host's attested identity.</td>
+              <strong>Third-party verifiability.</strong> Evidence <span class="bcp14">MUST</span> be verifiable by parties other than the host, using keys bound to the host's attested identity.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R2</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Freshness.</strong> Evidence <span class="bcp14">MUST</span> be bound to a verifier-supplied challenge or a recognized freshness epoch, and <span class="bcp14">MUST</span> resist replay and reordering.</td>
+              <strong>Freshness.</strong> Evidence <span class="bcp14">MUST</span> be bound to a challenge or a recognized freshness epoch, and <span class="bcp14">MUST</span> resist replay and reordering.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R3</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Per-subject resolution.</strong> A verifier <span class="bcp14">MUST</span> be able to determine the liveness of an individual subject, not only of the host.</td>
+              <strong>Per-instance resolution.</strong> A verifier <span class="bcp14">MUST</span> be able to determine the state of an individual subject, not only of the host.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R4</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Live-set commitment.</strong> A host <span class="bcp14">MUST</span> be able to commit to its live set so that later omission or insertion of a subject is detectable.</td>
+              <strong>Commitment to the live set.</strong> A host <span class="bcp14">MUST</span> be able to commit to its live set, so that a later change to its account of that set is detectable.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R5</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Verifiable absence.</strong> It <span class="bcp14">MUST</span> be possible to prove that a specific subject was not in the live set at a given time.</td>
+              <strong>Verifiable absence.</strong> A host <span class="bcp14">MUST</span> be able to provide evidence that a specific subject is not in its live set, and a verifier <span class="bcp14">MUST</span> be able to distinguish a subject that has stopped from one that never existed.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R6</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Scalability.</strong> The cost of producing evidence <span class="bcp14">MUST NOT</span> grow as one signature per subject per interval. Hosts with very large numbers of short-lived subjects <span class="bcp14">MUST</span> be supported.</td>
+              <strong>Scalability.</strong> The number of signatures <span class="bcp14">MUST NOT</span> grow with the number of subjects at every interval. Hosts with very large numbers of short-lived subjects <span class="bcp14">MUST</span> be supported.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R7</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Delegation awareness.</strong> Liveness <span class="bcp14">MUST</span> account for subjects created by other subjects, so that stopping a subject can be shown to have stopped its descendants.</td>
+              <strong>Descendants.</strong> It <span class="bcp14">MUST</span> be possible to show that a subject's descendants have stopped as well as the subject, including descendants on other hosts, within a stated set of hosts.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R8</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Graduated assurance.</strong> Deployers <span class="bcp14">MUST</span> be able to choose a level of assurance per subject according to risk: host-internal presence, attested liveness, operational health, and authorization-bound liveness.</td>
+              <strong>Optional progress signals.</strong> A mechanism <span class="bcp14">MAY</span> carry signals about whether a subject is making progress. It <span class="bcp14">MUST NOT</span> require them.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R9</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Authorization binding.</strong> At the highest level, a subject's continued execution <span class="bcp14">MUST</span> depend on authorization validity, so that revocation or suspension causes the subject to stop within a bounded time. The mechanism <span class="bcp14">MUST NOT</span> require the host to evaluate mandate conformance.</td>
+              <strong>Independence from authorization.</strong> Evidence <span class="bcp14">MUST</span> be usable without knowledge of what the subject is authorized to do. The mechanism <span class="bcp14">MUST NOT</span> require the host to judge whether the subject's actions are permitted.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R10</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Separation of health and conformance.</strong> Operational health signals <span class="bcp14">MUST</span> be expressible without reference to the subject's authorization, and <span class="bcp14">MUST NOT</span> be presented as evidence of conformance.</td>
+              <strong>No overstatement.</strong> Evidence of liveness or progress <span class="bcp14">MUST NOT</span> be presented as evidence that a subject is authorized or behaving correctly.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R11</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Observed silence.</strong> Verifiers <span class="bcp14">MUST</span> be able to detect, and signal, the absence of expected evidence, since a failed host cannot report its own failure.</td>
+              <strong>Silence.</strong> A verifier <span class="bcp14">MUST</span> be able to detect that expected evidence is missing, and <span class="bcp14">MUST NOT</span> treat missing evidence as evidence that a subject has stopped.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R12</td>
@@ -1979,26 +1859,25 @@ li > p:last-of-type:only-child {
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R13</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Instance identity.</strong> Subjects <span class="bcp14">MUST</span> be identifiable as instances of a workload identified under existing workload identity schemes, with an optional reference to the instance that started them.</td>
+              <strong>Instance identity.</strong> Subjects <span class="bcp14">MUST</span> be identifiable as instances of a workload identified under an existing workload identity scheme.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R14</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Privacy.</strong> Evidence <span class="bcp14">SHOULD NOT</span> disclose the contents of a live set to parties not authorized to learn them. Commitments and selective proofs are preferred over lists.</td>
+              <strong>Privacy.</strong> Evidence <span class="bcp14">SHOULD NOT</span> disclose the contents of a live set to parties that are not entitled to learn them.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R15</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Composability.</strong> The mechanism <span class="bcp14">SHOULD</span> reuse existing attestation <span>[<a href="#RFC9334" class="cite xref">RFC9334</a>]</span> <span>[<a href="#RFC9711" class="cite xref">RFC9711</a>]</span>, freshness <span>[<a href="#RATS-EPOCH" class="cite xref">RATS-EPOCH</a>]</span>, token status <span>[<a href="#STATUS-LIST" class="cite xref">STATUS-LIST</a>]</span> and event <span>[<a href="#SSF" class="cite xref">SSF</a>]</span> mechanisms rather than define parallel ones.</td>
+              <strong>Reuse.</strong> The mechanism <span class="bcp14">SHOULD</span> use existing attestation formats and freshness mechanisms, such as <span>[<a href="#RFC9711" class="cite xref">RFC9711</a>]</span> and <span>[<a href="#RATS-EPOCH" class="cite xref">RATS-EPOCH</a>]</span>, rather than define parallel ones.</td>
           </tr>
           <tr>
             <td class="text-left" rowspan="1" colspan="1">R16</td>
             <td class="text-left" rowspan="1" colspan="1">
-              <strong>Change signalling.</strong> Liveness transitions (for example stalled, terminated, unreachable) <span class="bcp14">SHOULD</span> be expressible as events that other domains can receive, without periodic events being used as heartbeats.</td>
+              <strong>Transitions.</strong> Changes such as an instance ending or a host becoming unreachable <span class="bcp14">SHOULD</span> be expressible as events in existing event frameworks. The evidence itself <span class="bcp14">MUST NOT</span> depend on them.</td>
           </tr>
         </tbody>
       </table>
-<p id="section-6-2">Observed silence (R11) concerns the absence of a subject's or host's liveness evidence. It is distinct from the silence of an event stream between domains, which <span>[<a href="#ASF" class="cite xref">ASF</a>]</span> treats as a risk to the delivery of stop signals. Neither implies the other: a healthy event stream says nothing about whether an agent is running, and a running agent says nothing about whether stop signals can reach the parties that rely on it.<a href="#section-6-2" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-non-goals">
@@ -2008,17 +1887,18 @@ li > p:last-of-type:only-child {
       </h2>
 <p id="section-7-1">This work does not aim to:<a href="#section-7-1" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-7-2.1">define agent or workload identity or naming. Layered frameworks such as <span>[<a href="#S2A" class="cite xref">S2A</a>]</span> place liveness evidence within a wider chain of evidence, from hardware to agent action;<a href="#section-7-2.1" class="pilcrow">¶</a>
+<li class="normal" id="section-7-2.1">define agent or workload identity or naming;<a href="#section-7-2.1" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-7-2.2">define mandate, delegation or authorization semantics;<a href="#section-7-2.2" class="pilcrow">¶</a>
+        <li class="normal" id="section-7-2.2">define authorization, delegation or token formats;<a href="#section-7-2.2" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-7-2.3">define a new authorization protocol or token format where existing ones suffice;<a href="#section-7-2.3" class="pilcrow">¶</a>
+        <li class="normal" id="section-7-2.3">define how an agent is stopped, or how a stop is ordered or delivered;<a href="#section-7-2.3" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-7-2.4">evaluate mandate conformance or behavioral alignment. These are inputs from enforcement, audit and behavioral-trust functions, used only through changes to authorization validity;<a href="#section-7-2.4" class="pilcrow">¶</a>
+        <li class="normal" id="section-7-2.4">define appraisal policy, meaning when a Relying Party should trust an agent or a host;<a href="#section-7-2.4" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-7-2.5">define transport.<a href="#section-7-2.5" class="pilcrow">¶</a>
+        <li class="normal" id="section-7-2.5">judge whether an agent's actions are permitted or appropriate.<a href="#section-7-2.5" class="pilcrow">¶</a>
 </li>
       </ul>
+<p id="section-7-3"><span>[<a href="#S2A" class="cite xref">S2A</a>]</span> describes how liveness evidence could fit within a wider chain of evidence, from hardware to agent action.<a href="#section-7-3" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-security-considerations">
@@ -2026,27 +1906,22 @@ li > p:last-of-type:only-child {
       <h2 id="name-security-considerations">
 <a href="#section-8" class="section-number selfRef">8. </a><a href="#name-security-considerations" class="section-name selfRef">Security Considerations</a>
       </h2>
-<p id="section-8-1">A liveness mechanism becomes a control point:<a href="#section-8-1" class="pilcrow">¶</a></p>
+<p id="section-8-1"><strong>A host attests to its own live set.</strong> This is the main limit of any mechanism of this kind. A compromised host can omit an agent that is still running. Evidence of absence is only as strong as the evidence for the host itself, and should not be presented as proof that is independent of the host. It is stronger when supported by other observations, such as services refusing the agent's later requests.<a href="#section-8-1" class="pilcrow">¶</a></p>
+<p id="section-8-2">Solutions also need to consider:<a href="#section-8-2" class="pilcrow">¶</a></p>
 <ul class="normal">
-<li class="normal" id="section-8-2.1">Forged liveness can hide a stopped or replaced agent, inflate usage, or fake compliance.<a href="#section-8-2.1" class="pilcrow">¶</a>
+<li class="normal" id="section-8-3.1">hosts that give different accounts to different verifiers;<a href="#section-8-3.1" class="pilcrow">¶</a>
 </li>
-        <li class="normal" id="section-8-2.2">Suppressed liveness can trigger unnecessary shutdowns.<a href="#section-8-2.2" class="pilcrow">¶</a>
+        <li class="normal" id="section-8-3.2">hosts that are cloned or restored from a snapshot, together with their keys;<a href="#section-8-3.2" class="pilcrow">¶</a>
+</li>
+        <li class="normal" id="section-8-3.3">replayed or delayed evidence, and weaker freshness while disconnected;<a href="#section-8-3.3" class="pilcrow">¶</a>
+</li>
+        <li class="normal" id="section-8-3.4">agents that start work by routes that the host does not recognize;<a href="#section-8-3.4" class="pilcrow">¶</a>
+</li>
+        <li class="normal" id="section-8-3.5">attackers who suppress evidence in order to have an agent treated as unavailable;<a href="#section-8-3.5" class="pilcrow">¶</a>
+</li>
+        <li class="normal" id="section-8-3.6">denial of service against hosts and verifiers.<a href="#section-8-3.6" class="pilcrow">¶</a>
 </li>
       </ul>
-<p id="section-8-3">Solutions need to consider:<a href="#section-8-3" class="pilcrow">¶</a></p>
-<ul class="normal">
-<li class="normal" id="section-8-4.1">host compromise;<a href="#section-8-4.1" class="pilcrow">¶</a>
-</li>
-        <li class="normal" id="section-8-4.2">replay;<a href="#section-8-4.2" class="pilcrow">¶</a>
-</li>
-        <li class="normal" id="section-8-4.3">equivocation (presenting different live sets to different verifiers);<a href="#section-8-4.3" class="pilcrow">¶</a>
-</li>
-        <li class="normal" id="section-8-4.4">denial of service against verifiers;<a href="#section-8-4.4" class="pilcrow">¶</a>
-</li>
-        <li class="normal" id="section-8-4.5">weaker freshness during disconnected operation.<a href="#section-8-4.5" class="pilcrow">¶</a>
-</li>
-      </ul>
-<p id="section-8-5"><strong>Host trust bounds absence evidence.</strong> A host attests to its own live set. A compromised host can omit a subject that is still running. Evidence of absence is therefore only as strong as the evidence for the host itself. It should be graded accordingly, and treated as one input to closure alongside independent observations (for example, relying parties refusing the subject's subsequent actions), not as proof on its own.<a href="#section-8-5" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-privacy-considerations">
@@ -2054,7 +1929,7 @@ li > p:last-of-type:only-child {
       <h2 id="name-privacy-considerations">
 <a href="#section-9" class="section-number selfRef">9. </a><a href="#name-privacy-considerations" class="section-name selfRef">Privacy Considerations</a>
       </h2>
-<p id="section-9-1">A live set reveals the size and shape of an organization's agent estate and, potentially, what the humans behind it are doing. Operational health signals can reveal activity patterns. Solutions need to minimize what is disclosed, to whom, and for how long.<a href="#section-9-1" class="pilcrow">¶</a></p>
+<p id="section-9-1">A live set reveals the size and shape of an organization's use of agents and, potentially, what the people behind them are doing. Changes over time and progress signals can reveal activity patterns. Solutions need to limit what is disclosed, to whom, and for how long.<a href="#section-9-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="sec-iana-considerations">
@@ -2099,7 +1974,7 @@ li > p:last-of-type:only-child {
 <dd class="break"></dd>
 <dt id="NBTP">[NBTP]</dt>
         <dd>
-<span class="refTitle">"Pelto, E., draft-nirvanai-nbtp-behavioral-trust, work in progress."</span>. </dd>
+<span class="refAuthor">E., P.</span>, <span class="refTitle">"NBTP"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-nirvanai-nbtp-behavioral-trust</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-nirvanai-nbtp-behavioral-trust">https://datatracker.ietf.org/doc/html/draft-nirvanai-nbtp-behavioral-trust</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RATS-EPOCH">[RATS-EPOCH]</dt>
         <dd>
@@ -2112,6 +1987,10 @@ li > p:last-of-type:only-child {
 <dt id="RFC9334">[RFC9334]</dt>
         <dd>
 <span class="refAuthor">al., B. H. E.</span>, <span class="refTitle">"Remote ATtestation procedureS (RATS) Architecture"</span>, <span class="seriesInfo">RFC 9334</span>, <time datetime="9334" class="refDate">9334</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9334">https://www.rfc-editor.org/rfc/rfc9334</a>&gt;</span>. </dd>
+<dd class="break"></dd>
+<dt id="RFC9683">[RFC9683]</dt>
+        <dd>
+<span class="refAuthor">al., F. G. E.</span>, <span class="refTitle">"Remote Integrity Verification of Network Devices Containing Trusted Platform Modules"</span>, <span class="seriesInfo">RFC 9683</span>, <time datetime="9683" class="refDate">9683</time>, <span>&lt;<a href="https://www.rfc-editor.org/rfc/rfc9683">https://www.rfc-editor.org/rfc/rfc9683</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="RFC9711">[RFC9711]</dt>
         <dd>
@@ -2137,10 +2016,6 @@ li > p:last-of-type:only-child {
         <dd>
 <span class="refAuthor">Jennings, N. K. N. S. A. C.</span>, <span class="refTitle">"TRAIL: Tamper-evident Records for Agent Interactions and Liveness"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-nassar-agentproto-trail</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-nassar-agentproto-trail">https://datatracker.ietf.org/doc/html/draft-nassar-agentproto-trail</a>&gt;</span>. </dd>
 <dd class="break"></dd>
-<dt id="WATTS-CLOSURE">[WATTS-CLOSURE]</dt>
-        <dd>
-<span class="refAuthor">O., W. D.</span>, <span class="refTitle">"Revocation Closure and Authority Epochs for Agent Delegation"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-watts-oauth-agent-revocation-closure</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/draft-watts-oauth-agent-revocation-closure/">https://datatracker.ietf.org/doc/draft-watts-oauth-agent-revocation-closure/</a>&gt;</span>. </dd>
-<dd class="break"></dd>
 <dt id="WIMSE-ARCH">[WIMSE-ARCH]</dt>
         <dd>
 <span class="refAuthor">al., S. J. E.</span>, <span class="refTitle">"Workload Identity in a Multi System Environment (WIMSE) Architecture"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-ietf-wimse-arch</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-ietf-wimse-arch">https://datatracker.ietf.org/doc/html/draft-ietf-wimse-arch</a>&gt;</span>. </dd>
@@ -2151,15 +2026,11 @@ li > p:last-of-type:only-child {
 <dd class="break"></dd>
 <dt id="WINMAGIC-CBC">[WINMAGIC-CBC]</dt>
         <dd>
-<span class="refAuthor">al., N. T. E.</span>, <span class="refTitle">"Condition-Bounded Credentials for Workload and Agent Identity: Non-Exfiltratable Keys and Validity by Presence"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-winmagic-wimse-condition-bounded-credentials</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-winmagic-wimse-condition-bounded-credentials">https://datatracker.ietf.org/doc/html/draft-winmagic-wimse-condition-bounded-credentials</a>&gt;</span>. </dd>
+<span class="refAuthor">O'Leary, N. T. N. S. A. J.</span>, <span class="refTitle">"Condition-Bounded Credentials for Workload and Agent Identity: Non-Exfiltratable Keys and Validity by Presence"</span>, <span class="refContent">Work in Progress</span>, <span class="seriesInfo">Internet-Draft, draft-winmagic-wimse-condition-bounded-credentials</span>, <span>&lt;<a href="https://datatracker.ietf.org/doc/html/draft-winmagic-wimse-condition-bounded-credentials">https://datatracker.ietf.org/doc/html/draft-winmagic-wimse-condition-bounded-credentials</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 <dt id="WISE">[WISE]</dt>
-        <dd>
-<span class="refAuthor">al., L. J. E.</span>, <span class="refTitle">"OpenID WISE Profile Specification 1.0"</span>, <span class="refContent">Work in Progress, draft 04, OpenID Foundation Shared Signals Working Group</span>, <span>&lt;<a href="https://openid.github.io/ssf-wise-profile/events-rework/">https://openid.github.io/ssf-wise-profile/events-rework/</a>&gt;</span>. </dd>
-<dd class="break"></dd>
-<dt id="WISE-ISSUES">[WISE-ISSUES]</dt>
       <dd>
-<span class="refAuthor">T., S.</span>, <span class="refTitle">"Workload instance subjects, workload-terminated, evidence references, and liveness guidance"</span>, <span class="refContent">issues #60 to #63</span>, <time datetime="2026-12" class="refDate">December 2026</time>, <span>&lt;<a href="https://github.com/openid/ssf-wise-profile/issues">https://github.com/openid/ssf-wise-profile/issues</a>&gt;</span>. </dd>
+<span class="refAuthor">al., L. J. E.</span>, <span class="refTitle">"OpenID WISE Profile Specification 1.0"</span>, <span class="refContent">Work in Progress, draft 04, OpenID Foundation Shared Signals Working Group</span>, <span>&lt;<a href="https://openid.github.io/ssf-wise-profile/events-rework/">https://openid.github.io/ssf-wise-profile/events-rework/</a>&gt;</span>. </dd>
 <dd class="break"></dd>
 </dl>
 </section>
@@ -2171,37 +2042,41 @@ li > p:last-of-type:only-child {
       </h2>
 <ol start="1" type="1" class="normal type-1" id="appendix-A-1">
 <li id="appendix-A-1.1">
-          <strong>Division of work.</strong> This document is intended for the IETF. Liveness evidence is a freshness problem close to RATS, and instance identity is close to WIMSE. Liveness transitions (R16) are expected to be carried as Shared Signals events; corresponding proposals have been made to the WISE profile <span>[<a href="#WISE-ISSUES" class="cite xref">WISE-ISSUES</a>]</span>. Which IETF venue should host a liveness mechanism remains open.<a href="#appendix-A-1.1" class="pilcrow">¶</a>
+          <strong>Scope.</strong> The RATS charter names operational state, and the composition of components including nested ones, among the things that evidence may describe. Does evidence that an agent instance is running, or has stopped, fall within that?<a href="#appendix-A-1.1" class="pilcrow">¶</a>
 </li>
         <li id="appendix-A-1.2">
-          <strong>Evidence or results.</strong> Should relying parties consume host-signed evidence directly, verifier-issued attestation results, or either?<a href="#appendix-A-1.2" class="pilcrow">¶</a>
+          <strong>Need.</strong> Are there cases, beyond those in Section 5, where it is not enough to know that an agent can no longer authenticate or act?<a href="#appendix-A-1.2" class="pilcrow">¶</a>
 </li>
         <li id="appendix-A-1.3">
-          <strong>Live-set commitment.</strong> Which commitment structures support both inclusion and absence proofs at the required scale, and how often must commitments be anchored in a transparency service?<a href="#appendix-A-1.3" class="pilcrow">¶</a>
+          <strong>Evidence or results.</strong> Should relying parties consume evidence from the host directly, Attestation Results from a verifier, or either?<a href="#appendix-A-1.3" class="pilcrow">¶</a>
 </li>
         <li id="appendix-A-1.4">
-          <strong>Authorization-bound liveness.</strong> Should it be a new token, or a profile of existing tokens and status mechanisms?<a href="#appendix-A-1.4" class="pilcrow">¶</a>
+          <strong>Silence.</strong> Who may report that a host has gone silent, and how do others come to trust that party?<a href="#appendix-A-1.4" class="pilcrow">¶</a>
 </li>
         <li id="appendix-A-1.5">
-          <strong>Observed silence.</strong> Who may signal that a host has gone silent, and how do receivers trust that party?<a href="#appendix-A-1.5" class="pilcrow">¶</a>
-</li>
-        <li id="appendix-A-1.6">
-          <strong>Relationship to edge-enforcement approaches</strong> such as <span>[<a href="#TRAIL" class="cite xref">TRAIL</a>]</span>: complementary inputs, or alternatives for some use cases?<a href="#appendix-A-1.6" class="pilcrow">¶</a>
+          <strong>Existing work.</strong> Could an existing mechanism, such as <span>[<a href="#TRAIL" class="cite xref">TRAIL</a>]</span> or an EAT profile, be extended to meet these requirements?<a href="#appendix-A-1.5" class="pilcrow">¶</a>
 </li>
       </ol>
 </section>
 </div>
-<div id="sec-document-history">
+<div id="sec-use-of-ai-tools">
 <section id="appendix-B">
-      <h2 id="name-document-history">
-<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
+      <h2 id="name-use-of-ai-tools">
+<a href="#appendix-B" class="section-number selfRef">Appendix B. </a><a href="#name-use-of-ai-tools" class="section-name selfRef">Use of AI Tools</a>
       </h2>
-<p id="appendix-B-1"><strong>-00, 14 December 2026:</strong> first Internet-Draft. Adds the relationship to cross-domain stop signalling <span>[<a href="#ASF" class="cite xref">ASF</a>]</span> (Sections 3.5 and 6), distinguishes observed silence from event-stream silence, adds requirements language (Section 2), records the intended division of work (Appendix A), and updates references.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
-<p id="appendix-B-2"><strong>pre-00, 13 December 2026:</strong> initial discussion draft.<a href="#appendix-B-2" class="pilcrow">¶</a></p>
+<p id="appendix-B-1">AI tools were used in researching, drafting and editing this document. The author has reviewed the text and is responsible for its content.<a href="#appendix-B-1" class="pilcrow">¶</a></p>
+</section>
+</div>
+<div id="sec-document-history">
+<section id="appendix-C">
+      <h2 id="name-document-history">
+<a href="#appendix-C" class="section-number selfRef">Appendix C. </a><a href="#name-document-history" class="section-name selfRef">Document History</a>
+      </h2>
+<p id="appendix-C-1"><strong>-00, 21 December 2026:</strong> first Internet-Draft. Earlier discussion drafts were published in the source repository from 13 December 2026.<a href="#appendix-C-1" class="pilcrow">¶</a></p>
 </section>
 </div>
 <div id="authors-addresses">
-<section id="appendix-C">
+<section id="appendix-D">
       <h2 id="name-authors-address">
 <a href="#name-authors-address" class="section-name selfRef">Author's Address</a>
       </h2>

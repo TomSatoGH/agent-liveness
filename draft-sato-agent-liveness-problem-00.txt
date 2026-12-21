@@ -4,8 +4,8 @@
 
 Network Working Group                                            T. Sato
 Internet-Draft                                            MyAuberge K.K.
-Intended status: Informational                          14 December 2026
-Expires: 17 June 2027
+Intended status: Informational                          21 December 2026
+Expires: 24 June 2027
 
 
            Agent Liveness: Problem Statement and Requirements
@@ -13,29 +13,26 @@ Expires: 17 June 2027
 
 Abstract
 
-   Organizations increasingly run AI agents that are long-lived, short-
-   lived, or started on demand by other agents, across runtimes, clouds
-   and administrative domains.  Operators, relying parties and auditors
-   keep asking a simple-sounding question: "Is my agent live?"
+   Organizations run AI agents that start other agents, last from
+   seconds to months, and act across administrative domains.  Operators,
+   relying parties and auditors keep asking a simple-sounding question:
+   "Is the agent live?"
 
-   This document shows that the question bundles five distinct
-   questions:
+   This document separates three questions that attestation evidence
+   could answer, but today does not:
 
-   1.  existence: which agents are running;
+   1.  existence: which agents is this host running;
 
-   2.  liveness: is this one executing now;
+   2.  liveness: is this agent instance running now;
 
-   3.  operational health: is it making progress;
+   3.  stopping: did an agent that was told to stop, and everything it
+       started, actually stop.
 
-   4.  authorization validity: is it still backed by a valid
-       authorization;
-
-   5.  verifiable stopping: did it stop, and can that be shown.
-
-   It separates these from mandate conformance, a related question that
-   is out of scope.  It explains why existing mechanisms each answer
-   only part of the question, describes use cases, and sets out
-   requirements for a verifiable agent liveness mechanism.
+   It explains what existing mechanisms contribute and where they leave
+   gaps, describes use cases, and sets out requirements for evidence
+   that a third party can verify.  How an agent is authorized, how a
+   stop is ordered, and whether an agent behaves as it should are
+   related questions that belong elsewhere.
 
 Discussion Venues
 
@@ -49,26 +46,24 @@ Status of This Memo
    This Internet-Draft is submitted in full conformance with the
    provisions of BCP 78 and BCP 79.
 
-
-
-
-
-Sato                      Expires 17 June 2027                  [Page 1]
-
-Internet-Draft           Agent Liveness Problem            December 2026
-
-
    Internet-Drafts are working documents of the Internet Engineering
    Task Force (IETF).  Note that other groups may also distribute
    working documents as Internet-Drafts.  The list of current Internet-
    Drafts is at https://datatracker.ietf.org/drafts/current/.
+
+
+
+Sato                      Expires 24 June 2027                  [Page 1]
+
+Internet-Draft           Agent Liveness Problem            December 2026
+
 
    Internet-Drafts are draft documents valid for a maximum of six months
    and may be updated, replaced, or obsoleted by other documents at any
    time.  It is inappropriate to use Internet-Drafts as reference
    material or to cite them other than as "work in progress."
 
-   This Internet-Draft will expire on 17 June 2027.
+   This Internet-Draft will expire on 24 June 2027.
 
 Copyright Notice
 
@@ -87,97 +82,122 @@ Copyright Notice
 Table of Contents
 
    1.  Introduction  . . . . . . . . . . . . . . . . . . . . . . . .   3
+     1.1.  Purpose and Next Steps  . . . . . . . . . . . . . . . . .   4
    2.  Terminology . . . . . . . . . . . . . . . . . . . . . . . . .   4
-   3.  The Problem: Five Questions in One  . . . . . . . . . . . . .   5
-     3.1.  Existence: which agents are running?  . . . . . . . . . .   5
+   3.  The Problem . . . . . . . . . . . . . . . . . . . . . . . . .   5
+     3.1.  Existence: which agents is this host running? . . . . . .   5
      3.2.  Liveness: is this instance running now? . . . . . . . . .   5
-     3.3.  Operational health: is it making progress?  . . . . . . .   6
-     3.4.  Authorization validity: is it still backed by a valid
-           authorization?  . . . . . . . . . . . . . . . . . . . . .   6
-     3.5.  Stopping: can it be stopped, and can the stop be
-           shown?  . . . . . . . . . . . . . . . . . . . . . . . . .   6
-     3.6.  Related but out of scope: mandate conformance and
-           behavioral alignment  . . . . . . . . . . . . . . . . . .   7
-   4.  Why Existing Mechanisms Fall Short  . . . . . . . . . . . . .   8
-     4.1.  Security event profiles . . . . . . . . . . . . . . . . .  10
-     4.2.  Summary . . . . . . . . . . . . . . . . . . . . . . . . .  10
-   5.  Use Cases . . . . . . . . . . . . . . . . . . . . . . . . . .  11
-     5.1.  Runaway consumption . . . . . . . . . . . . . . . . . . .  11
-     5.2.  Orphaned agents . . . . . . . . . . . . . . . . . . . . .  11
-     5.3.  Incident response and cross-domain stop . . . . . . . . .  11
-     5.4.  Human oversight obligations . . . . . . . . . . . . . . .  11
+     3.3.  Stopping: did it actually stop? . . . . . . . . . . . . .   6
+     3.4.  The problem in RATS terms . . . . . . . . . . . . . . . .   6
+     3.5.  Related questions that are out of scope . . . . . . . . .   7
+   4.  Existing Mechanisms . . . . . . . . . . . . . . . . . . . . .   7
+   5.  Use Cases . . . . . . . . . . . . . . . . . . . . . . . . . .   9
+     5.1.  Incident response across organizations  . . . . . . . . .   9
+     5.2.  Runaway consumption . . . . . . . . . . . . . . . . . . .   9
+     5.3.  Orphaned agents . . . . . . . . . . . . . . . . . . . . .  10
+     5.4.  Human oversight . . . . . . . . . . . . . . . . . . . . .  10
+     5.5.  Physical processes  . . . . . . . . . . . . . . . . . . .  10
+     5.6.  Counterparty verification . . . . . . . . . . . . . . . .  10
+     5.7.  Usage accounting  . . . . . . . . . . . . . . . . . . . .  10
+     5.8.  Disconnected deployments  . . . . . . . . . . . . . . . .  10
+   6.  Requirements  . . . . . . . . . . . . . . . . . . . . . . . .  10
+   7.  Non-Goals . . . . . . . . . . . . . . . . . . . . . . . . . .  12
+   8.  Security Considerations . . . . . . . . . . . . . . . . . . .  13
+   9.  Privacy Considerations  . . . . . . . . . . . . . . . . . . .  13
+   10. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  13
+   11. References  . . . . . . . . . . . . . . . . . . . . . . . . .  13
 
 
 
-Sato                      Expires 17 June 2027                  [Page 2]
+Sato                      Expires 24 June 2027                  [Page 2]
 
 Internet-Draft           Agent Liveness Problem            December 2026
 
 
-     5.5.  Usage accounting  . . . . . . . . . . . . . . . . . . . .  11
-     5.6.  Fail-safe in physical processes . . . . . . . . . . . . .  12
-     5.7.  Disconnected and air-gapped deployments . . . . . . . . .  12
-     5.8.  Counterparty verification . . . . . . . . . . . . . . . .  12
-     5.9.  Stream hygiene for ephemeral agents . . . . . . . . . . .  12
-   6.  Requirements  . . . . . . . . . . . . . . . . . . . . . . . .  12
-   7.  Non-Goals . . . . . . . . . . . . . . . . . . . . . . . . . .  14
-   8.  Security Considerations . . . . . . . . . . . . . . . . . . .  14
-   9.  Privacy Considerations  . . . . . . . . . . . . . . . . . . .  15
-   10. IANA Considerations . . . . . . . . . . . . . . . . . . . . .  15
-   11. References  . . . . . . . . . . . . . . . . . . . . . . . . .  15
-     11.1.  Normative References . . . . . . . . . . . . . . . . . .  15
-     11.2.  Informative References . . . . . . . . . . . . . . . . .  15
-   Appendix A.  Open Questions . . . . . . . . . . . . . . . . . . .  17
-   Appendix B.  Document History . . . . . . . . . . . . . . . . . .  18
-   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  18
+     11.1.  Normative References . . . . . . . . . . . . . . . . . .  13
+     11.2.  Informative References . . . . . . . . . . . . . . . . .  14
+   Appendix A.  Open Questions . . . . . . . . . . . . . . . . . . .  15
+   Appendix B.  Use of AI Tools  . . . . . . . . . . . . . . . . . .  16
+   Appendix C.  Document History . . . . . . . . . . . . . . . . . .  16
+   Author's Address  . . . . . . . . . . . . . . . . . . . . . . . .  16
 
 1.  Introduction
 
    An AI agent is a workload that acts on behalf of a principal.  It
-   often delegates work to sub-agents that it creates at run time.  One
-   deployment may run thousands of agent instances at different
-   delegation depths; many last seconds, some last months.
+   often delegates work to other agents that it creates at run time.
+   One deployment may run thousands of agent instances, many of them for
+   only a few seconds.
 
-   Organizations deploying such agents report a common gap.  They cannot
-   reliably tell:
+   Existing mechanisms each tell part of the story:
 
-   *  which agents are running;
-
-   *  whether those agents are making progress;
-
-   *  whether they are still authorized;
-
-   *  whether an agent that was told to stop has actually stopped.
-
-   Agent gateways are being deployed partly to fill this gap, but a
-   gateway sees only traffic that crosses it.
-
-   Existing mechanisms each cover a different part:
-
-   *  Remote attestation establishes what a component is at a point in
-      time.
+   *  Remote attestation shows what a component is when the evidence is
+      produced.
 
    *  Authorization protocols establish what it may do.
 
-   *  Security event profiles report changes an authority has decided.
+   *  Security events report changes that an authority has decided.
 
-   None of them establishes, in a way a third party can verify, that:
+   *  Gateways and enforcement points see the traffic that crosses them.
+
+   None of them shows, in a way that a third party can verify, that an
+   agent instance is running now, that a host's account of what it runs
+   is complete, or that an agent that was stopped is gone.
+
+   A neighbouring gap is already on record.  [RFC9683], on the integrity
+   of network devices, places continuous, in-memory run-time attestation
+   out of its scope.  That concerns whether running software is still
+   intact.  This document concerns something simpler that is also
+   missing: whether a particular agent is still running at all.
+
+   The problem is not unique to AI agents.  It applies to any short-
+   lived workload whose user has to rely on someone else's runtime.
+   Agents make it pressing, because they start other agents without a
+   person involved, act across organizations, and are expected to stop
+   when told to.
 
 
 
-Sato                      Expires 17 June 2027                  [Page 3]
+
+
+
+
+
+
+
+
+Sato                      Expires 24 June 2027                  [Page 3]
 
 Internet-Draft           Agent Liveness Problem            December 2026
 
 
-   *  a component is still running now;
+1.1.  Purpose and Next Steps
 
-   *  the set of running agents is what its host claims;
+   The purpose of this document is to find out whether developers and
+   operators need evidence of agent liveness, and whether they would use
+   it.  It specifies no protocol, and that is deliberate.  The author
+   has explored one approach, to test whether the requirements in
+   Section 6 can be met, and intends to publish it as a separate
+   document if there is demand for it.
 
-   *  an agent that was stopped no longer exists.
+   The author would like to hear from people who build or run agents,
+   agent platforms and runtimes, and from those who rely on agents run
+   by others:
 
-   This document describes the problem and the requirements.  Solutions
-   are out of scope.
+   1.  *Need.* Have you had to know whether an agent or workload was
+       still running, or had really stopped, and been unable to find
+       out?  What did you do instead?
+
+   2.  *Demand.* If this evidence were available, would you produce it
+       in your runtime, or check it in your service?  What would stop
+       you?
+
+   3.  *Existing work.* Do you already use something that does this, or
+       that could with a small extension?
+
+   "We do not need this, because..." is as useful an answer as "yes".
+   Appendix A lists more specific questions.  Please raise comments as
+   issues in the source repository, https://github.com/TomSatoGH/agent-
+   liveness/issues, or send them to the author by email.
 
 2.  Terminology
 
@@ -188,424 +208,347 @@ Internet-Draft           Agent Liveness Problem            December 2026
    capitals, as shown here.  In this document they state requirements on
    solutions (Section 6), not on implementations of this document.
 
-   The RATS terms Attester, Verifier, Relying Party and Evidence are
-   used as defined in [RFC9334].  In addition:
-
-   +===============+==================================================+
-   | Term          | Meaning                                          |
-   +===============+==================================================+
-   | Agent         | A workload that acts within policy on behalf of  |
-   |               | a principal, deciding which action to take next  |
-   |               | and taking it through tools or interfaces        |
-   +---------------+--------------------------------------------------+
-   | Instance      | One running execution of an agent.  One agent    |
-   |               | workload, named by one workload identifier       |
-   |               | [WIMSE-ARCH], can have many instances, including |
-   |               | instances started by other instances             |
-   +---------------+--------------------------------------------------+
-   | Subject       | An agent instance whose liveness is in question  |
-   +---------------+--------------------------------------------------+
-   | Host          | The runtime that executes subjects and can       |
-   |               | produce evidence about them: an agent platform,  |
-   |               | a container runtime, or an operating environment |
-   |               | that governs agents.  In RATS terms the host is  |
-   |               | an Attester for the subjects it runs             |
-   +---------------+--------------------------------------------------+
-   | Agent         | The property that a specific agent instance is   |
-   | liveness      | executing at a given time.  It is not human      |
-   |               | liveness or presence (whether a person is        |
-   |               | present), and not biometric liveness detection   |
-   +---------------+--------------------------------------------------+
-   | Live set      | The set of subjects a host is executing at a     |
-   |               | given time                                       |
+   The terms Attester, Attesting Environment, Target Environment,
+   Verifier, Relying Party, Evidence and Attestation Result are used as
+   defined in [RFC9334].  In addition:
 
 
 
-Sato                      Expires 17 June 2027                  [Page 4]
+
+
+
+
+
+
+
+Sato                      Expires 24 June 2027                  [Page 4]
 
 Internet-Draft           Agent Liveness Problem            December 2026
 
 
-   +---------------+--------------------------------------------------+
-   | Operational   | The property that a live subject is making       |
-   | health        | progress within expected operational bounds      |
-   |               | (responsiveness, progress, resource use).  The   |
-   |               | host can observe it without knowing what the     |
-   |               | subject is authorized to do                      |
-   +---------------+--------------------------------------------------+
-   | Authorization | The property that a subject's continued          |
-   | validity      | execution is backed by an authorization (for     |
-   |               | example a mandate or grant) that is currently    |
-   |               | valid and neither revoked nor suspended          |
-   +---------------+--------------------------------------------------+
-   | Mandate       | The property that a subject's actions fall       |
-   | conformance   | within what its authorization permits.  Out of   |
-   |               | scope (Section 3.6)                              |
-   +---------------+--------------------------------------------------+
-   | Closure       | The condition that a subject, and any authority  |
-   |               | it delegated, can no longer produce effects      |
-   |               | after a stop or revocation decision              |
-   |               | [WATTS-CLOSURE]                                  |
-   +---------------+--------------------------------------------------+
+    +============+====================================================+
+    | Term       | Meaning                                            |
+    +============+====================================================+
+    | Agent      | A workload that acts on behalf of a principal,     |
+    |            | deciding which action to take next and taking it   |
+    |            | through tools or interfaces                        |
+    +------------+----------------------------------------------------+
+    | Instance   | One running execution of an agent.  One agent      |
+    |            | workload, named by one workload identifier         |
+    |            | [WIMSE-ARCH], can have many instances              |
+    +------------+----------------------------------------------------+
+    | Subject    | An agent instance whose liveness is in question    |
+    +------------+----------------------------------------------------+
+    | Descendant | An instance started by the subject, directly or    |
+    |            | through other instances                            |
+    +------------+----------------------------------------------------+
+    | Host       | The runtime that executes subjects and can produce |
+    |            | evidence about them, such as an agent platform, a  |
+    |            | container runtime or an operating environment      |
+    +------------+----------------------------------------------------+
+    | Liveness   | The property that a specific agent instance is     |
+    |            | executing at a given time.  It does not refer to   |
+    |            | whether a person is present, or to biometric       |
+    |            | liveness detection                                 |
+    +------------+----------------------------------------------------+
+    | Live set   | The set of subjects that a host is executing at a  |
+    |            | given time                                         |
+    +------------+----------------------------------------------------+
 
-                                 Table 1
+                                  Table 1
 
-3.  The Problem: Five Questions in One
+3.  The Problem
 
-3.1.  Existence: which agents are running?
+3.1.  Existence: which agents is this host running?
 
-   Operators need an inventory of running subjects across hosts and
-   domains.  Three things make that hard:
-
-   *  Agents created dynamically by other agents are often invisible to
-      inventory systems built for long-lived services.
-
-   *  An inventory reported by a host is only as trustworthy as the
-      host.
-
-   *  There is no standard way for a host to commit to its live set so
-      that omissions can be detected later.
+   Agents created by other agents are often invisible to inventory
+   systems built for long-lived services.  A host can report what it
+   runs, but a relying party has no way to tell whether the report is
+   complete, and no standard way to hold the host to it later.
 
 3.2.  Liveness: is this instance running now?
 
-   Attestation evidence is fresh only at the moment it is produced.
-   Between attestations, a verifier cannot tell a subject that is
-   running from one that crashed, was killed, or was silently replaced,
-   unless it receives fresh, authenticated evidence.
+   Attestation evidence is fresh when it is produced.  Between one
+   attestation and the next, a verifier cannot tell a subject that is
+   running from one that crashed, was stopped, or was replaced.
 
 
 
 
 
-Sato                      Expires 17 June 2027                  [Page 5]
+
+Sato                      Expires 24 June 2027                  [Page 5]
 
 Internet-Draft           Agent Liveness Problem            December 2026
 
 
    Transport keep-alives show that a connection is open, not that a
-   specific subject exists.  Where many subjects share one host, a host-
-   level signal says nothing about any one subject.
+   specific subject exists.  Where many subjects share a host, evidence
+   about the host says nothing about any one of them.
 
-3.3.  Operational health: is it making progress?
+3.3.  Stopping: did it actually stop?
 
-   A subject can be live but stuck, looping, waiting indefinitely on a
-   model or a human, or consuming far more resources than expected.
-   Such "zombie" and "runaway" agents cause cost overruns and
-   operational risk while looking fine to systems that check only
-   presence.
+   An instruction to stop, or the revocation of a credential, is not
+   evidence that an agent has ceased to run.  Neither is silence: a
+   subject that sends nothing may have stopped, or be idle, or be cut
+   off.  An agent may also have started others, on the same host or
+   elsewhere, that continue without it.
 
-   Operational health concerns progress, not correctness:
+   This matters most between organizations.  The party that orders a
+   stop usually cannot see into the runtime where the agent was running,
+   and has only the other party's word that it stopped.
 
-   *  A looping subject may be acting entirely within its authorization.
+3.4.  The problem in RATS terms
 
-   *  A subject acting outside its authorization may be operationally
-      healthy and productive.
+   The remote attestation architecture [RFC9334] already has the roles
+   that are needed:
 
-   Operational health is therefore distinct from mandate conformance
-   (Section 3.6), and is judged from progress signals alone.
+   *  *Who produces the evidence?* The host.  It is the Attesting
+      Environment, and the agent instances it runs are its Target
+      Environments.
 
-3.4.  Authorization validity: is it still backed by a valid
-      authorization?
+   *  *What signs the evidence, and why is that trusted?* A key held by
+      the host.  The host itself is attested by the layer below it, for
+      example a confidential virtual machine or a hardware root of
+      trust.
 
-   Credentials and grants often remain valid for longer than the task,
-   the delegation, or the employment of the human responsible.  Revoking
-   a token does not stop an agent that already holds downstream
-   capabilities, has cached results, or runs on a schedule.  Continued
-   execution is rarely tied to continued authorization, so an agent can
-   outlive the reason it was started.
+   *  *Who is the Verifier?* A party chosen by the Relying Party: its
+      own service, or an independent one.  A Relying Party may act as
+      its own Verifier.
 
-   This question asks only whether a valid, unrevoked authorization
-   exists for the subject now.  It does not ask whether the subject's
-   actions conform to that authorization.
+   *  *Who is the Relying Party?* A party that needs to know whether an
+      agent is running or has stopped: an operator, a customer, a
+      service that the agent calls, an incident responder or an auditor.
+      It is often in a different organization from the host.
 
-3.5.  Stopping: can it be stopped, and can the stop be shown?
+   *  *What does it decide?* Whether to go on relying on an agent, or to
+      accept that a stop took effect.
 
-   A stop or revocation instruction is not evidence that the subject,
-   and every sub-agent it created, has ceased to run.  In cross-domain
-   settings, the party that issued a revocation usually cannot verify
-   the outcome inside another organization's runtime.  Without
-   verifiable evidence of absence, "the agent was stopped" is an
-   unverifiable claim.
-
+   *  *Passport or background check?* Either could apply.
 
 
 
 
 
 
-Sato                      Expires 17 June 2027                  [Page 6]
+
+
+Sato                      Expires 24 June 2027                  [Page 6]
 
 Internet-Draft           Agent Liveness Problem            December 2026
 
 
-   Signalling a stop across organizational boundaries, and recording
-   that the signal was delivered and applied by relying parties, is
-   addressed by [ASF].  That evidence shows that the parties relying on
-   an agent stopped accepting it.  It cannot show that the agent stopped
-   running.  This document is concerned with the latter.
+   Two things are missing.  First, evidence usually describes a Target
+   Environment that exists.  There is no common way to state that one no
+   longer does, or that a list of them is complete.  Second, a host may
+   run thousands of short-lived instances, so attesting each one
+   separately at every interval is not practical.
 
-3.6.  Related but out of scope: mandate conformance and behavioral
-      alignment
+3.5.  Related questions that are out of scope
 
-   Two further questions are important but distinct from the five above:
+   +===============+==============================+====================+
+   | Question      | Why it is separate           | Where it           |
+   |               |                              | belongs            |
+   +===============+==============================+====================+
+   | Is the agent  | An agent can run after its   | Authorization,     |
+   | still         | authorization ends, and can  | credential and     |
+   | authorized?   | stop while it is still valid | token status       |
+   |               |                              | mechanisms         |
+   +---------------+------------------------------+--------------------+
+   | How is a stop | Delivery shows that an       | Security           |
+   | ordered and   | instruction arrived, not     | events, for        |
+   | delivered?    | that it took effect          | example [ASF]      |
+   +---------------+------------------------------+--------------------+
+   | Can the agent | Blocking an agent's actions  | Enforcement        |
+   | still act?    | does not end the agent       | points             |
+   +---------------+------------------------------+--------------------+
+   | Are its       | A looping agent may be fully | Policy             |
+   | actions       | authorized.  An agent acting | enforcement,       |
+   | permitted, or | outside its authorization    | audit and          |
+   | as expected?  | may be running normally      | behavioral         |
+   |               |                              | analysis           |
+   +---------------+------------------------------+--------------------+
 
-   *  *Mandate conformance:* whether a subject's actions fall within
-      what its authorization permits.
+                                  Table 2
 
-   *  *Behavioral alignment:* whether its behavior is consistent with
-      what is expected of it.
+   These connect to liveness at one point.  When any of them leads to a
+   decision to stop an agent, liveness evidence can show whether it
+   stopped.
 
-   Answering them requires the semantics of the authorization or a model
-   of expected behavior.  That is the role of policy enforcement points,
-   audit systems and behavioral-trust mechanisms.
+   *Progress.* Whether a live agent is making progress, or is stuck or
+   looping, lies between the two.  A host can often observe it without
+   knowing what the agent is authorized to do, so evidence of liveness
+   could carry it as an option.  It is not required here.
 
-   A liveness mechanism does not judge conformance or alignment.  It
-   needs only a hook:
+4.  Existing Mechanisms
 
-   1.  An enforcement or audit function determines a violation (for
-       example, signalled as a mandate violation event over Shared
-       Signals).
-
-   2.  An authority decides to hold or revoke the subject's
-       authorization.
-
-   3.  The loss of authorization validity (Section 3.4) causes the
-       subject to stop.
-
-   4.  Liveness evidence (Section 3.5) shows that it did.
-
-
-
-
-
-
-
-
-
-
-
-
-
+   Each of these mechanisms addresses its own scope well.  The table
+   identifies what remains open for the three questions in Section 3.
 
 
 
-Sato                      Expires 17 June 2027                  [Page 7]
+
+
+Sato                      Expires 24 June 2027                  [Page 7]
 
 Internet-Draft           Agent Liveness Problem            December 2026
 
 
-   +=============+==============+================+=============+======+
-   |Property     |Question      |Judged by       |Needs        |In    |
-   |             |              |                |authorization|scope |
-   |             |              |                |semantics    |      |
-   +=============+==============+================+=============+======+
-   |Liveness     |Is it         |Host, verifier  |No           |Yes   |
-   |             |executing?    |                |             |      |
-   +-------------+--------------+----------------+-------------+------+
-   |Operational  |Is it making  |Host            |No           |Yes   |
-   |health       |progress?     |                |             |      |
-   +-------------+--------------+----------------+-------------+------+
-   |Authorization|Is a valid,   |Authorization   |No           |Yes   |
-   |validity     |unrevoked     |issuer, via     |             |(as   |
-   |             |authorization |status or events|             |input)|
-   |             |in place?     |                |             |      |
-   +-------------+--------------+----------------+-------------+------+
-   |Mandate      |Are its       |Enforcement     |Yes          |No    |
-   |conformance  |actions within|point, auditor  |             |(hook |
-   |             |the           |                |             |only) |
-   |             |authorization?|                |             |      |
-   +-------------+--------------+----------------+-------------+------+
-   |Behavioral   |Is it acting  |Behavioral-trust|Model of     |No    |
-   |alignment    |as expected of|mechanisms      |behavior     |      |
-   |             |it?           |                |             |      |
-   +-------------+--------------+----------------+-------------+------+
+   +=====================+======================+======================+
+   | Mechanism           | What it provides     | What remains open    |
+   +=====================+======================+======================+
+   | Remote attestation  | Verifiable claims    | No common way to     |
+   | [RFC9334] [RFC9711] | about a component,   | express that an      |
+   |                     | with freshness       | instance is still    |
+   |                     |                      | running, that a set  |
+   |                     |                      | of instances is      |
+   |                     |                      | complete, or that    |
+   |                     |                      | one is gone          |
+   +---------------------+----------------------+----------------------+
+   | Attestation event   | Fresh device         | Concerns devices,    |
+   | streams             | evidence pushed      | not the many         |
+   | [RATS-SUBSCRIPTION] | within a maximum     | instances inside a   |
+   |                     | interval             | host                 |
+   +---------------------+----------------------+----------------------+
+   | Epoch markers       | A shared notion of   | A building block.    |
+   | [RATS-EPOCH]        | freshness,           | Does not define      |
+   |                     | including for        | liveness evidence    |
+   |                     | disconnected         |                      |
+   |                     | parties              |                      |
+   +---------------------+----------------------+----------------------+
+   | Condition-bounded   | Keys that become     | Ends authentication  |
+   | credentials         | unusable when the    | silently.  Others    |
+   | [WINMAGIC-CBC]      | workload or its      | cannot tell a        |
+   |                     | required conditions  | stopped workload     |
+   |                     | are no longer        | from an idle or      |
+   |                     | present              | unreachable one.     |
+   |                     |                      | Not intended for     |
+   |                     |                      | short-lived          |
+   |                     |                      | workloads that share |
+   |                     |                      | a node's hardware    |
+   +---------------------+----------------------+----------------------+
+   | Token lifetime and  | Short-lived tokens;  | The status of a      |
+   | status              | revoked and          | token, not of the    |
+   | [WIMSE-PRACTICES]   | suspended status     | running agent        |
+   | [STATUS-LIST]       |                      |                      |
+   +---------------------+----------------------+----------------------+
+   | Edge enforcement    | Signed and           | Controls and records |
+   | and tamper-evident  | witnessed records    | actions.  Does not   |
+   | trails [TRAIL]      | of calls that cross  | show whether a       |
+   |                     | an edge; stops       | stopped agent is     |
+   |                     | actions when         | still running, or    |
+   |                     | authorities or       | report on agents     |
+   |                     | witnesses go         | that work only       |
+   |                     | silent; shows which  | inside one enclosure |
+   |                     | enclosures exist     |                      |
+   |                     | and can count        |                      |
 
-                                 Table 2
-
-4.  Why Existing Mechanisms Fall Short
-
-   This section does not criticize the cited work; each addresses its
-   own scope well.  It identifies which of the questions in Section 3
-   each one answers.
-
-   +=====================+====================+========================+
-   | Mechanism           | What it provides   | Gap relative to        |
-   |                     |                    | Section 3              |
-   +=====================+====================+========================+
-   | Remote attestation  | Verifiable claims  | Point-in-time; does    |
-   | [RFC9334] [RFC9711] | about a component  | not cover the          |
-   |                     | at a point in      | continued execution    |
-   |                     | time; freshness of | of many short-lived    |
-   |                     | evidence           | subjects inside a      |
-   |                     |                    | host                   |
-   +---------------------+--------------------+------------------------+
-   | Attestation event   | Periodic pushing   | Device and platform    |
-   | streams             | of fresh device    | evidence, not per-     |
-   | [RATS-SUBSCRIPTION] | evidence with a    | agent liveness or      |
 
 
-
-Sato                      Expires 17 June 2027                  [Page 8]
+Sato                      Expires 24 June 2027                  [Page 8]
 
 Internet-Draft           Agent Liveness Problem            December 2026
 
 
-   |                     | maximum interval   | live sets              |
-   +---------------------+--------------------+------------------------+
-   | Epoch markers       | A shared notion of | A freshness            |
-   | [RATS-EPOCH]        | freshness,         | primitive; does not    |
-   |                     | including for      | define liveness        |
-   |                     | disconnected       | evidence               |
-   |                     | parties            |                        |
-   +---------------------+--------------------+------------------------+
-   | Transport keep-     | Connection         | Says nothing about     |
-   | alives              | reachability       | which subjects         |
-   |                     |                    | exist                  |
-   +---------------------+--------------------+------------------------+
-   | Agent management    | Manager-observed   | Shared-secret          |
-   | heartbeats [SAMP]   | reachability;      | authentication; no     |
-   |                     | separation of      | attestation; no        |
-   |                     | liveness from      | live-set               |
-   |                     | trust              | commitment; no         |
-   |                     |                    | verifiable stop        |
-   +---------------------+--------------------+------------------------+
-   | Agent-signed        | Signed per-agent   | Asserted by the        |
-   | heartbeats [NBTP]   | presence with      | subject itself;        |
-   |                     | replay protection  | absence detected       |
-   |                     |                    | only locally; cost     |
-   |                     |                    | grows with the         |
-   |                     |                    | number of subjects     |
-   +---------------------+--------------------+------------------------+
-   | Edge freshness and  | Agent stops when   | Controls actions at    |
-   | tamper-evident      | its authorities or | the edge; does not     |
-   | trails [TRAIL]      | witnesses go       | establish which        |
-   |                     | silent; auditable  | subjects exist         |
-   |                     | action records     | inside the host or     |
-   |                     |                    | prove their absence    |
-   +---------------------+--------------------+------------------------+
-   | Presence-bounded    | Grants that cannot | Credential             |
-   | credentials         | outlive the        | lifetime, not          |
-   | [WINMAGIC-CBC]      | workload or its    | observable liveness    |
-   |                     | attested           | or live-set            |
-   |                     | conditions         | evidence               |
-   +---------------------+--------------------+------------------------+
-   | Token lifetime and  | Short-lived        | Status of a token,     |
-   | status              | tokens; revoked    | not of the running     |
-   | [WIMSE-PRACTICES]   | and suspended      | subject                |
-   | [STATUS-LIST]       | status             |                        |
-   +---------------------+--------------------+------------------------+
-   | Revocation closure  | Distinguishes a    | Defines what           |
-   | model               | revocation request | closure means;         |
-   | [WATTS-CLOSURE]     | from closure;      | leaves open what       |
-   |                     | closure receipts   | evidence shows that    |
-
-
-
-Sato                      Expires 17 June 2027                  [Page 9]
-
-Internet-Draft           Agent Liveness Problem            December 2026
-
-
-   |                     | bounded by         | a subject no longer    |
-   |                     | declared coverage  | runs                   |
-   +---------------------+--------------------+------------------------+
-   | Gateway and API     | Record of traffic  | Blind to idle          |
-   | logs                | that crossed the   | subjects, internal     |
-   |                     | gateway            | activity and bypass    |
-   |                     |                    | paths                  |
-   +---------------------+--------------------+------------------------+
+   |                     | admitted agents      |                      |
+   +---------------------+----------------------+----------------------+
+   | Heartbeats from     | Presence reported    | Cost grows with the  |
+   | agents or managers  | by each agent, or    | number of agents,    |
+   | [NBTP] [SAMP]       | observed by a        | and a missing        |
+   |                     | manager              | heartbeat proves     |
+   |                     |                      | nothing to a third   |
+   |                     |                      | party                |
+   +---------------------+----------------------+----------------------+
+   | Security events     | Changes in workload  | Report the decision, |
+   | [SSF] [WISE]        | credentials,         | not the outcome.     |
+   |                     | posture and          | Name workloads       |
+   |                     | lifecycle, as        | rather than          |
+   |                     | decided by an        | instances.  A failed |
+   |                     | authority            | host cannot report   |
+   |                     |                      | its own failure      |
+   +---------------------+----------------------+----------------------+
+   | Gateway and API     | Records of traffic   | Blind to idle        |
+   | logs                | that crossed the     | agents, internal     |
+   |                     | gateway              | activity and other   |
+   |                     |                      | paths                |
+   +---------------------+----------------------+----------------------+
 
                                   Table 3
 
-4.1.  Security event profiles
+   Security events are pushed when something changes.  Sending them
+   periodically as heartbeats would flood receivers and confuse liveness
+   with posture.  Liveness evidence and change events are therefore
+   better kept apart, with events used only for transitions.
 
-   Shared Signals [SSF] profiles push changes between organizations.
-   The Workload Identity Security Events profile [WISE] covers workload
-   credentials, trust levels, posture, and workload lifecycle decisions
-   such as workload-disabled and workload-purged.  These are authority
-   decisions.  Applied to agents, four gaps appear:
+5.  Use Cases
 
-   1.  *Decision, not outcome.* workload-disabled says the authority
-       suspended the workload and cancelled its credentials.  It does
-       not say whether the workload stopped acting (Section 3.5).
+5.1.  Incident response across organizations
 
-   2.  *Workload, not instance.* Subjects are workload identifiers.
-       There is no standard way to name one instance among many, or an
-       instance started by another instance (Section 3.1).
+   An agent of organization A, acting in organization B's systems, is
+   suspected of compromise.  A orders it to stop.  A, and later a
+   regulator, need evidence that the agent and everything it started
+   have stopped, and not only that a message was delivered.
 
-   3.  *No end-of-instance signal.* An instance that completes, crashes
-       or is stopped produces no event.  The only "gone" signal,
-       workload-purged, means permanent removal from the trust domain.
-       Receivers cannot tell when to stop trusting, or when to drop a
-       subject from their stream.
+5.2.  Runaway consumption
 
-   4.  *Silence is not reportable by the silent party.* A host that
-       fails cannot report its own failure.  Only a party that expected
-       evidence and stopped receiving it can.
-
-   Shared Signals are push-on-change.  Periodic events sent as
-   heartbeats across trust domains would flood receivers and mix posture
-   with liveness.  A liveness mechanism should therefore provide
-   liveness evidence separately, and use event profiles only for
-   transitions.
-
-4.2.  Summary
-
-   No mechanism identified provides all of the following:
-
-   *  a host-attested, verifiable statement of the live set;
+   An agent enters a loop and starts others, consuming model capacity
+   and incurring cost.  Blocking its actions does not end the cost.  The
+   operator needs to find all the instances involved and confirm that
+   they are gone.
 
 
 
-Sato                      Expires 17 June 2027                 [Page 10]
+
+
+
+Sato                      Expires 24 June 2027                  [Page 9]
 
 Internet-Draft           Agent Liveness Problem            December 2026
 
 
-   *  evidence of a specific subject's absence;
-
-   *  liveness tied to continued authorization;
-
-   *  instance-level identification;
-
-   *  a common way to signal liveness transitions to other domains.
-
-5.  Use Cases
-
-5.1.  Runaway consumption
-
-   A sub-agent enters a loop, consuming model capacity and incurring
-   cost.  The operator needs to detect lack of progress, not just
-   presence, and to stop the subject and its descendants.
-
-5.2.  Orphaned agents
+5.3.  Orphaned agents
 
    A project ends or an employee leaves, but agents they started keep
-   running under credentials that are still valid.  The organization
-   needs liveness to depend on a current, accountable authorization.
+   running.  The organization needs a dependable account of what is
+   still running.
 
-5.3.  Incident response and cross-domain stop
-
-   An agent of organization A, acting in organization B's systems, is
-   suspected of compromise.  A revokes its authorization.  B, and
-   regulators, need verifiable evidence that the agent and its sub-
-   agents stopped, not only that a message was sent.
-
-5.4.  Human oversight obligations
+5.4.  Human oversight
 
    Regulation of high-risk AI systems expects people overseeing a system
    to be able to stop it.  For example, Article 14(4)(e) of the EU AI
    Act [EU-AI-ACT] requires that they be able to interrupt the system
    through a 'stop' button or a similar procedure that allows it to come
-   to a halt in a safe state.  Showing that this capability exists, and
-   that an interruption took effect, requires evidence that the system
-   actually stopped.
+   to a halt in a safe state.  Evidence that a system did stop would
+   help to show that such an interruption took effect.
 
-5.5.  Usage accounting
+5.5.  Physical processes
 
-   Platforms charge, or allocate internal cost, by agent run time.  Both
-   provider and customer need run time derived from evidence they can
-   both verify, rather than from the provider's own logs.
+   An agent supervises an industrial process.  If its host fails or the
+   agent stops, the process needs to detect this promptly and fall back
+   to a safe state.  Before a replacement is started, the operator needs
+   to know that the first agent is no longer running.
+
+5.6.  Counterparty verification
+
+   A service receiving a request from an agent in another domain wants
+   to confirm, before a consequential action, that the agent is running
+   in a host that it can trust.
+
+5.7.  Usage accounting
+
+   Platforms charge, or allocate internal cost, by agent run time.
+   Provider and customer need run time that is based on evidence both
+   can verify.
+
+5.8.  Disconnected deployments
+
+   Hosts that are isolated or intermittently connected need to be able
+   to show later, to a verifier, that their account of what ran has no
+   gaps.
+
+6.  Requirements
+
+   These requirements apply to a mechanism for liveness evidence.
 
 
 
@@ -613,200 +556,156 @@ Internet-Draft           Agent Liveness Problem            December 2026
 
 
 
-Sato                      Expires 17 June 2027                 [Page 11]
+
+Sato                      Expires 24 June 2027                 [Page 10]
 
 Internet-Draft           Agent Liveness Problem            December 2026
 
-
-5.6.  Fail-safe in physical processes
-
-   An agent supervising an industrial process must stop acting if its
-   host fails or loses its authority.  The process must be able to
-   detect that condition promptly and fall back to a safe state.
-
-5.7.  Disconnected and air-gapped deployments
-
-   Hosts that are intermittently connected, or isolated, still need to
-   enforce limits locally.  Later they need to prove to a verifier that
-   no period of execution was left out.
-
-5.8.  Counterparty verification
-
-   A service receiving a request from an agent in another domain wants
-   to confirm, before acting, that the agent is currently live within a
-   trustworthy host and that its authorization is fresh.
-
-5.9.  Stream hygiene for ephemeral agents
-
-   A receiver subscribed to security events for many short-lived agent
-   instances needs to know when an instance has ended, so it can stop
-   trusting the instance's credentials and drop it from its stream.
-
-6.  Requirements
 
    +=====+============================================================+
    | #   | Requirement                                                |
    +=====+============================================================+
-   | R1  | *Third-party verifiability.* Liveness evidence MUST be     |
-   |     | verifiable by parties other than the host, using keys      |
-   |     | bound to the host's attested identity.                     |
+   | R1  | *Third-party verifiability.* Evidence MUST be verifiable   |
+   |     | by parties other than the host, using keys bound to the    |
+   |     | host's attested identity.                                  |
    +-----+------------------------------------------------------------+
-   | R2  | *Freshness.* Evidence MUST be bound to a verifier-supplied |
-   |     | challenge or a recognized freshness epoch, and MUST resist |
-   |     | replay and reordering.                                     |
+   | R2  | *Freshness.* Evidence MUST be bound to a challenge or a    |
+   |     | recognized freshness epoch, and MUST resist replay and     |
+   |     | reordering.                                                |
    +-----+------------------------------------------------------------+
-   | R3  | *Per-subject resolution.* A verifier MUST be able to       |
-   |     | determine the liveness of an individual subject, not only  |
-   |     | of the host.                                               |
+   | R3  | *Per-instance resolution.* A verifier MUST be able to      |
+   |     | determine the state of an individual subject, not only of  |
+   |     | the host.                                                  |
    +-----+------------------------------------------------------------+
-   | R4  | *Live-set commitment.* A host MUST be able to commit to    |
-   |     | its live set so that later omission or insertion of a      |
-   |     | subject is detectable.                                     |
+   | R4  | *Commitment to the live set.* A host MUST be able to       |
+   |     | commit to its live set, so that a later change to its      |
+   |     | account of that set is detectable.                         |
    +-----+------------------------------------------------------------+
-   | R5  | *Verifiable absence.* It MUST be possible to prove that a  |
-   |     | specific subject was not in the live set at a given time.  |
+   | R5  | *Verifiable absence.* A host MUST be able to provide       |
+   |     | evidence that a specific subject is not in its live set,   |
+   |     | and a verifier MUST be able to distinguish a subject that  |
+   |     | has stopped from one that never existed.                   |
    +-----+------------------------------------------------------------+
+   | R6  | *Scalability.* The number of signatures MUST NOT grow with |
+   |     | the number of subjects at every interval.  Hosts with very |
+   |     | large numbers of short-lived subjects MUST be supported.   |
+   +-----+------------------------------------------------------------+
+   | R7  | *Descendants.* It MUST be possible to show that a          |
+   |     | subject's descendants have stopped as well as the subject, |
+   |     | including descendants on other hosts, within a stated set  |
+   |     | of hosts.                                                  |
+   +-----+------------------------------------------------------------+
+   | R8  | *Optional progress signals.* A mechanism MAY carry signals |
+   |     | about whether a subject is making progress.  It MUST NOT   |
+   |     | require them.                                              |
+   +-----+------------------------------------------------------------+
+   | R9  | *Independence from authorization.* Evidence MUST be usable |
+   |     | without knowledge of what the subject is authorized to do. |
+   |     | The mechanism MUST NOT require the host to judge whether   |
+   |     | the subject's actions are permitted.                       |
+   +-----+------------------------------------------------------------+
+   | R10 | *No overstatement.* Evidence of liveness or progress MUST  |
+   |     | NOT be presented as evidence that a subject is authorized  |
+   |     | or behaving correctly.                                     |
+   +-----+------------------------------------------------------------+
+   | R11 | *Silence.* A verifier MUST be able to detect that expected |
+   |     | evidence is missing, and MUST NOT treat missing evidence   |
 
 
 
-Sato                      Expires 17 June 2027                 [Page 12]
+Sato                      Expires 24 June 2027                 [Page 11]
 
 Internet-Draft           Agent Liveness Problem            December 2026
 
 
-   | R6  | *Scalability.* The cost of producing evidence MUST NOT     |
-   |     | grow as one signature per subject per interval.  Hosts     |
-   |     | with very large numbers of short-lived subjects MUST be    |
-   |     | supported.                                                 |
-   +-----+------------------------------------------------------------+
-   | R7  | *Delegation awareness.* Liveness MUST account for subjects |
-   |     | created by other subjects, so that stopping a subject can  |
-   |     | be shown to have stopped its descendants.                  |
-   +-----+------------------------------------------------------------+
-   | R8  | *Graduated assurance.* Deployers MUST be able to choose a  |
-   |     | level of assurance per subject according to risk: host-    |
-   |     | internal presence, attested liveness, operational health,  |
-   |     | and authorization-bound liveness.                          |
-   +-----+------------------------------------------------------------+
-   | R9  | *Authorization binding.* At the highest level, a subject's |
-   |     | continued execution MUST depend on authorization validity, |
-   |     | so that revocation or suspension causes the subject to     |
-   |     | stop within a bounded time.  The mechanism MUST NOT        |
-   |     | require the host to evaluate mandate conformance.          |
-   +-----+------------------------------------------------------------+
-   | R10 | *Separation of health and conformance.* Operational health |
-   |     | signals MUST be expressible without reference to the       |
-   |     | subject's authorization, and MUST NOT be presented as      |
-   |     | evidence of conformance.                                   |
-   +-----+------------------------------------------------------------+
-   | R11 | *Observed silence.* Verifiers MUST be able to detect, and  |
-   |     | signal, the absence of expected evidence, since a failed   |
-   |     | host cannot report its own failure.                        |
+   |     | as evidence that a subject has stopped.                    |
    +-----+------------------------------------------------------------+
    | R12 | *Disconnected operation.* The mechanism MUST support hosts |
    |     | that are offline for bounded periods, with continuity that |
    |     | can be verified on reconnection.                           |
    +-----+------------------------------------------------------------+
    | R13 | *Instance identity.* Subjects MUST be identifiable as      |
-   |     | instances of a workload identified under existing workload |
-   |     | identity schemes, with an optional reference to the        |
-   |     | instance that started them.                                |
+   |     | instances of a workload identified under an existing       |
+   |     | workload identity scheme.                                  |
    +-----+------------------------------------------------------------+
    | R14 | *Privacy.* Evidence SHOULD NOT disclose the contents of a  |
-   |     | live set to parties not authorized to learn them.          |
-   |     | Commitments and selective proofs are preferred over lists. |
+   |     | live set to parties that are not entitled to learn them.   |
    +-----+------------------------------------------------------------+
-   | R15 | *Composability.* The mechanism SHOULD reuse existing       |
-   |     | attestation [RFC9334] [RFC9711], freshness [RATS-EPOCH],   |
-   |     | token status [STATUS-LIST] and event [SSF] mechanisms      |
-   |     | rather than define parallel ones.                          |
+   | R15 | *Reuse.* The mechanism SHOULD use existing attestation     |
+   |     | formats and freshness mechanisms, such as [RFC9711] and    |
+   |     | [RATS-EPOCH], rather than define parallel ones.            |
    +-----+------------------------------------------------------------+
-   | R16 | *Change signalling.* Liveness transitions (for example     |
-
-
-
-Sato                      Expires 17 June 2027                 [Page 13]
-
-Internet-Draft           Agent Liveness Problem            December 2026
-
-
-   |     | stalled, terminated, unreachable) SHOULD be expressible as |
-   |     | events that other domains can receive, without periodic    |
-   |     | events being used as heartbeats.                           |
+   | R16 | *Transitions.* Changes such as an instance ending or a     |
+   |     | host becoming unreachable SHOULD be expressible as events  |
+   |     | in existing event frameworks.  The evidence itself MUST    |
+   |     | NOT depend on them.                                        |
    +-----+------------------------------------------------------------+
 
                                  Table 4
-
-   Observed silence (R11) concerns the absence of a subject's or host's
-   liveness evidence.  It is distinct from the silence of an event
-   stream between domains, which [ASF] treats as a risk to the delivery
-   of stop signals.  Neither implies the other: a healthy event stream
-   says nothing about whether an agent is running, and a running agent
-   says nothing about whether stop signals can reach the parties that
-   rely on it.
 
 7.  Non-Goals
 
    This work does not aim to:
 
-   *  define agent or workload identity or naming.  Layered frameworks
-      such as [S2A] place liveness evidence within a wider chain of
-      evidence, from hardware to agent action;
+   *  define agent or workload identity or naming;
 
-   *  define mandate, delegation or authorization semantics;
+   *  define authorization, delegation or token formats;
 
-   *  define a new authorization protocol or token format where existing
-      ones suffice;
+   *  define how an agent is stopped, or how a stop is ordered or
+      delivered;
 
-   *  evaluate mandate conformance or behavioral alignment.  These are
-      inputs from enforcement, audit and behavioral-trust functions,
-      used only through changes to authorization validity;
+   *  define appraisal policy, meaning when a Relying Party should trust
+      an agent or a host;
 
-   *  define transport.
+   *  judge whether an agent's actions are permitted or appropriate.
 
-8.  Security Considerations
-
-   A liveness mechanism becomes a control point:
-
-   *  Forged liveness can hide a stopped or replaced agent, inflate
-      usage, or fake compliance.
-
-   *  Suppressed liveness can trigger unnecessary shutdowns.
-
-   Solutions need to consider:
-
-   *  host compromise;
-
-   *  replay;
+   [S2A] describes how liveness evidence could fit within a wider chain
+   of evidence, from hardware to agent action.
 
 
 
-Sato                      Expires 17 June 2027                 [Page 14]
+
+
+
+
+
+Sato                      Expires 24 June 2027                 [Page 12]
 
 Internet-Draft           Agent Liveness Problem            December 2026
 
 
-   *  equivocation (presenting different live sets to different
-      verifiers);
+8.  Security Considerations
 
-   *  denial of service against verifiers;
+   *A host attests to its own live set.* This is the main limit of any
+   mechanism of this kind.  A compromised host can omit an agent that is
+   still running.  Evidence of absence is only as strong as the evidence
+   for the host itself, and should not be presented as proof that is
+   independent of the host.  It is stronger when supported by other
+   observations, such as services refusing the agent's later requests.
 
-   *  weaker freshness during disconnected operation.
+   Solutions also need to consider:
 
-   *Host trust bounds absence evidence.* A host attests to its own live
-   set.  A compromised host can omit a subject that is still running.
-   Evidence of absence is therefore only as strong as the evidence for
-   the host itself.  It should be graded accordingly, and treated as one
-   input to closure alongside independent observations (for example,
-   relying parties refusing the subject's subsequent actions), not as
-   proof on its own.
+   *  hosts that give different accounts to different verifiers;
+
+   *  hosts that are cloned or restored from a snapshot, together with
+      their keys;
+
+   *  replayed or delayed evidence, and weaker freshness while
+      disconnected;
+
+   *  agents that start work by routes that the host does not recognize;
+
+   *  attackers who suppress evidence in order to have an agent treated
+      as unavailable;
+
+   *  denial of service against hosts and verifiers.
 
 9.  Privacy Considerations
 
-   A live set reveals the size and shape of an organization's agent
-   estate and, potentially, what the humans behind it are doing.
-   Operational health signals can reveal activity patterns.  Solutions
-   need to minimize what is disclosed, to whom, and for how long.
+   A live set reveals the size and shape of an organization's use of
+   agents and, potentially, what the people behind them are doing.
+   Changes over time and progress signals can reveal activity patterns.
+   Solutions need to limit what is disclosed, to whom, and for how long.
 
 10.  IANA Considerations
 
@@ -824,6 +723,13 @@ Internet-Draft           Agent Liveness Problem            December 2026
               Key Words", BCP 14, RFC 8174, 8174,
               <https://www.rfc-editor.org/rfc/rfc8174>.
 
+
+
+Sato                      Expires 24 June 2027                 [Page 13]
+
+Internet-Draft           Agent Liveness Problem            December 2026
+
+
 11.2.  Informative References
 
    [ASF]      T., S., "Cross-Domain Agent Suspension and Revocation
@@ -835,15 +741,10 @@ Internet-Draft           Agent Liveness Problem            December 2026
               "Regulation (EU) 2024/1689 (Artificial Intelligence Act),
               Article 14.".
 
-
-
-Sato                      Expires 17 June 2027                 [Page 15]
-
-Internet-Draft           Agent Liveness Problem            December 2026
-
-
-   [NBTP]     "Pelto, E., draft-nirvanai-nbtp-behavioral-trust, work in
-              progress.".
+   [NBTP]     E., P., "NBTP", Work in Progress, Internet-Draft, draft-
+              nirvanai-nbtp-behavioral-trust,
+              <https://datatracker.ietf.org/doc/html/draft-nirvanai-
+              nbtp-behavioral-trust>.
 
    [RATS-EPOCH]
               al., B. H. E., "Epoch Markers", Work in Progress,
@@ -861,6 +762,10 @@ Internet-Draft           Agent Liveness Problem            December 2026
               Architecture", RFC 9334, 9334,
               <https://www.rfc-editor.org/rfc/rfc9334>.
 
+   [RFC9683]  al., F. G. E., "Remote Integrity Verification of Network
+              Devices Containing Trusted Platform Modules", RFC 9683,
+              9683, <https://www.rfc-editor.org/rfc/rfc9683>.
+
    [RFC9711]  al., L. L. E., "The Entity Attestation Token (EAT)",
               RFC 9711, 9711, <https://www.rfc-editor.org/rfc/rfc9711>.
 
@@ -869,6 +774,17 @@ Internet-Draft           Agent Liveness Problem            December 2026
               Draft, draft-sato-s2a-trust-chain,
               <https://datatracker.ietf.org/doc/html/draft-sato-s2a-
               trust-chain>.
+
+
+
+
+
+
+
+Sato                      Expires 24 June 2027                 [Page 14]
+
+Internet-Draft           Agent Liveness Problem            December 2026
+
 
    [SAMP]     E., E. S., "Simple Agent Management Protocol (SAMP)", Work
               in Progress, Internet-Draft, draft-efstathiou-samp-agent-
@@ -890,21 +806,6 @@ Internet-Draft           Agent Liveness Problem            December 2026
               <https://datatracker.ietf.org/doc/html/draft-nassar-
               agentproto-trail>.
 
-
-
-
-Sato                      Expires 17 June 2027                 [Page 16]
-
-Internet-Draft           Agent Liveness Problem            December 2026
-
-
-   [WATTS-CLOSURE]
-              O., W. D., "Revocation Closure and Authority Epochs for
-              Agent Delegation", Work in Progress, Internet-Draft,
-              draft-watts-oauth-agent-revocation-closure,
-              <https://datatracker.ietf.org/doc/draft-watts-oauth-agent-
-              revocation-closure/>.
-
    [WIMSE-ARCH]
               al., S. J. E., "Workload Identity in a Multi System
               Environment (WIMSE) Architecture", Work in Progress,
@@ -919,10 +820,10 @@ Internet-Draft           Agent Liveness Problem            December 2026
               workload-identity-practices>.
 
    [WINMAGIC-CBC]
-              al., N. T. E., "Condition-Bounded Credentials for Workload
-              and Agent Identity: Non-Exfiltratable Keys and Validity by
-              Presence", Work in Progress, Internet-Draft, draft-
-              winmagic-wimse-condition-bounded-credentials,
+              O'Leary, N. T. N. S. A. J., "Condition-Bounded Credentials
+              for Workload and Agent Identity: Non-Exfiltratable Keys
+              and Validity by Presence", Work in Progress, Internet-
+              Draft, draft-winmagic-wimse-condition-bounded-credentials,
               <https://datatracker.ietf.org/doc/html/draft-winmagic-
               wimse-condition-bounded-credentials>.
 
@@ -931,55 +832,45 @@ Internet-Draft           Agent Liveness Problem            December 2026
               Signals Working Group, <https://openid.github.io/ssf-wise-
               profile/events-rework/>.
 
-   [WISE-ISSUES]
-              T., S., "Workload instance subjects, workload-terminated,
-              evidence references, and liveness guidance", issues #60 to
-              #63, December 2026,
-              <https://github.com/openid/ssf-wise-profile/issues>.
-
 Appendix A.  Open Questions
 
-   1.  *Division of work.* This document is intended for the IETF.
-       Liveness evidence is a freshness problem close to RATS, and
-       instance identity is close to WIMSE.  Liveness transitions (R16)
-       are expected to be carried as Shared Signals events;
-       corresponding proposals have been made to the WISE profile
-       [WISE-ISSUES].  Which IETF venue should host a liveness mechanism
-       remains open.
 
 
 
-Sato                      Expires 17 June 2027                 [Page 17]
+Sato                      Expires 24 June 2027                 [Page 15]
 
 Internet-Draft           Agent Liveness Problem            December 2026
 
 
-   2.  *Evidence or results.* Should relying parties consume host-signed
-       evidence directly, verifier-issued attestation results, or
+   1.  *Scope.* The RATS charter names operational state, and the
+       composition of components including nested ones, among the things
+       that evidence may describe.  Does evidence that an agent instance
+       is running, or has stopped, fall within that?
+
+   2.  *Need.* Are there cases, beyond those in Section 5, where it is
+       not enough to know that an agent can no longer authenticate or
+       act?
+
+   3.  *Evidence or results.* Should relying parties consume evidence
+       from the host directly, Attestation Results from a verifier, or
        either?
 
-   3.  *Live-set commitment.* Which commitment structures support both
-       inclusion and absence proofs at the required scale, and how often
-       must commitments be anchored in a transparency service?
+   4.  *Silence.* Who may report that a host has gone silent, and how do
+       others come to trust that party?
 
-   4.  *Authorization-bound liveness.* Should it be a new token, or a
-       profile of existing tokens and status mechanisms?
+   5.  *Existing work.* Could an existing mechanism, such as [TRAIL] or
+       an EAT profile, be extended to meet these requirements?
 
-   5.  *Observed silence.* Who may signal that a host has gone silent,
-       and how do receivers trust that party?
+Appendix B.  Use of AI Tools
 
-   6.  *Relationship to edge-enforcement approaches* such as [TRAIL]:
-       complementary inputs, or alternatives for some use cases?
+   AI tools were used in researching, drafting and editing this
+   document.  The author has reviewed the text and is responsible for
+   its content.
 
-Appendix B.  Document History
+Appendix C.  Document History
 
-   *-00, 14 December 2026:* first Internet-Draft.  Adds the relationship
-   to cross-domain stop signalling [ASF] (Sections 3.5 and 6),
-   distinguishes observed silence from event-stream silence, adds
-   requirements language (Section 2), records the intended division of
-   work (Appendix A), and updates references.
-
-   *pre-00, 13 December 2026:* initial discussion draft.
+   *-00, 21 December 2026:* first Internet-Draft.  Earlier discussion
+   drafts were published in the source repository from 13 December 2026.
 
 Author's Address
 
@@ -1002,7 +893,4 @@ Author's Address
 
 
 
-
-
-
-Sato                      Expires 17 June 2027                 [Page 18]
+Sato                      Expires 24 June 2027                 [Page 16]
