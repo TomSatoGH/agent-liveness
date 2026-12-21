@@ -1,0 +1,10 @@
+{
+  "title": "Agent Liveness: Problem Statement and Requirements",
+  "abbrev": "Agent Liveness Problem",
+  "rfc": {"ipr": "trust200902", "submissionType": "IETF", "category": "info", "docName": "draft-sato-agent-liveness-problem-00", "consensus": "false"},
+  "author": {"initials": "T.", "surname": "Sato", "fullname": "Tom Sato", "organization": "MyAuberge K.K.", "email": "tomsato@myauberge.jp"},
+  "date": {"year": "2026", "month": "December", "day": "14"},
+  "keywords": ["AI agents", "liveness", "attestation", "workload identity", "revocation"],
+  "bcp14": true,
+  "note_xml": "<note removeInRFC=\"true\"><name>Discussion Venues</name><t>Source for this draft and an issue tracker can be found at <eref target=\"https://github.com/TomSatoGH/agent-liveness\"/>.</t></note>"
+}
