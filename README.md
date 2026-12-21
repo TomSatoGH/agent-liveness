@@ -8,9 +8,9 @@
 
 It explains what existing mechanisms contribute, where they leave gaps, and what evidence that a third party can verify would need to provide.
 
-**Draft:** draft-sato-agent-liveness-problem-00 (21 December 2026): [HTML](draft-sato-agent-liveness-problem-00.html) · [text](draft-sato-agent-liveness-problem-00.txt) · [XML](draft-sato-agent-liveness-problem-00.xml) · [Markdown source](draft-sato-agent-liveness-problem.md)
+**Draft:** draft-sato-agent-liveness-problem-00 (21 December 2026): [Datatracker](https://datatracker.ietf.org/doc/draft-sato-agent-liveness-problem/) · [HTML](draft-sato-agent-liveness-problem-00.html) · [text](draft-sato-agent-liveness-problem-00.txt) · [XML](draft-sato-agent-liveness-problem-00.xml) · [Markdown source](draft-sato-agent-liveness-problem.md)
 
-**Status:** Discussion draft. Not submitted, and not adopted by any working group. It specifies no protocol.
+**Status:** Individual Internet-Draft, submitted on 21 December 2026. Not adopted by any working group. It specifies no protocol.
 
 ## The problem
 
